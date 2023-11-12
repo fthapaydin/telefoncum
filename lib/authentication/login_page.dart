@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 
+import 'register_page.dart';
+
 class LoginScreen extends StatefulWidget {
   @override
   _LoginScreenState createState() => _LoginScreenState();
@@ -48,7 +50,7 @@ class _LoginScreenState extends State<LoginScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text('Telefoncum Giriş'),
+        title: Text('Giriş Yap'),
         centerTitle: true,
       ),
       body: Padding(
@@ -125,7 +127,7 @@ class _LoginScreenState extends State<LoginScreen> {
                        
                         TextButton(
                           onPressed: () {
-                            // Yeni Kullanıcı Kaydı
+                            Navigator.push(context,MaterialPageRoute(builder: (BuildContext context) {return  RegisterScreen();} ),);
                           },
                           child: Text('Yeni Kullanıcı Kaydı'),
                         ),

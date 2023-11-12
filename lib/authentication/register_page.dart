@@ -1,0 +1,149 @@
+import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
+
+class RegisterScreen extends StatefulWidget {
+  @override
+  _RegisterScreenState createState() => _RegisterScreenState();
+}
+
+class _RegisterScreenState extends State<RegisterScreen> {
+  final TextEditingController usernameController = TextEditingController();
+  final TextEditingController passwordController = TextEditingController();
+  bool isPasswordVisible = false;
+  String errorMessage = '';
+
+  Future<void> _login() async {
+    final String apiUrl = 'https://alikvkli.dev/api/oauth/login';
+    final Map<String, String> data = {
+      'username': usernameController.text,
+      'password': passwordController.text,
+    };
+
+    try {
+      final http.Response response = await http.post(
+        Uri.parse(apiUrl),
+        body: data,
+      );
+
+      if (response.statusCode == 200) {
+        print('Giriş Başarılı');
+        setState(() {
+          errorMessage = '';
+        });
+      } else {
+        print('Giriş Başarısız: ${response.body}');
+        setState(() {
+          errorMessage = 'Kullanıcı adı veya şifre hatalı';
+        });
+      }
+    } catch (e) {
+      print('Hata oluştu: $e');
+      setState(() {
+        errorMessage = 'Bir hata oluştu, lütfen tekrar deneyin';
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: Text('Kayıt Ol'),
+        centerTitle: true,
+      ),
+      body: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Container(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(10.0),
+                color: Colors.white,
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.grey.withOpacity(0.5),
+                    spreadRadius: 1,
+                    blurRadius: 5,
+                    offset: Offset(0, 3),
+                  ),
+                ],
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(16.0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    TextField(
+                      controller: usernameController,
+                      decoration: InputDecoration(
+                        labelText: 'Kullanıcı Adı',
+                        border: OutlineInputBorder(),
+                      ),
+                    ),
+                    SizedBox(height: 16.0),
+                    TextField(
+                      controller: passwordController,
+                      obscureText: !isPasswordVisible,
+                      decoration: InputDecoration(
+                        labelText: 'Şifre',
+                        border: OutlineInputBorder(),
+                        suffixIcon: IconButton(
+                          icon: Icon(
+                            isPasswordVisible
+                                ? Icons.visibility
+                                : Icons.visibility_off,
+                          ),
+                          onPressed: () {
+                            setState(() {
+                              isPasswordVisible = !isPasswordVisible;
+                            });
+                          },
+                        ),
+                      ),
+                    ),
+                    SizedBox(height: 8.0),
+                    Visibility(
+                      visible: errorMessage.isNotEmpty,
+                      child: Text(
+                        errorMessage,
+                        style: TextStyle(
+                          color: Colors.red,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                    SizedBox(height: 16.0),
+                    ElevatedButton(
+                      onPressed: _login,
+                      child: Text('Giriş Yap'),
+                    ),
+                    SizedBox(height: 8.0),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                       
+                        TextButton(
+                          onPressed: () {
+                            // Yeni Kullanıcı Kaydı
+                          },
+                          child: Text('Yeni Kullanıcı Kaydı'),
+                        ),
+                         TextButton(
+                          onPressed: () {
+                            // Şifremi Unuttum
+                          },
+                          child: Text('Şifrenizi mi unuttunuz?'),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
