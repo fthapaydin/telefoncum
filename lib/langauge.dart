@@ -10,7 +10,7 @@ class Dil extends Translations {
   @override
   Map<String, Map<String, String>> get keys => {
         'en_US': {
-          'giris': 'Login',
+          'giris': 'Login444',
           'sifre_girin': "Enter your password",
           'mail_girin': "Enter your E-Mail",
           "login": "Login",

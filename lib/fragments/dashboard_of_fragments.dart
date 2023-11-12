@@ -1,0 +1,73 @@
+import 'package:flutter/material.dart';
+import 'package:telefoncum/fragments/add_product.dart';
+import 'package:telefoncum/fragments/products_fragment.dart';
+import 'package:telefoncum/fragments/profile_fragment.dart';
+import 'package:telefoncum/fragments/repairs_fragment.dart';
+
+class DashboardOfFragments extends StatefulWidget {
+  @override
+  _DashboardOfFragmentsState createState() => _DashboardOfFragmentsState();
+}
+
+class _DashboardOfFragmentsState extends State<DashboardOfFragments> {
+  int _selectedIndex = 0;
+
+  final List<Widget> _fragments = [
+    ProductsFragment(),
+    RepairsFragment(),
+    NewProductFragment(),
+    ProfileFragment(),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        backgroundColor: Colors.red,
+        title: Text('Dashboard'),
+        
+      ),
+      body: _fragments[_selectedIndex],
+      bottomNavigationBar: BottomNavigationBar(
+        items: [
+          BottomNavigationBarItem(
+            icon: Icon(Icons.inventory, size: 30),
+            label: 'Ürünlerim',
+            backgroundColor: Colors.red, 
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.build, size: 30),
+            label: 'Tamir İşlemleri',
+            backgroundColor: Colors.red, 
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.add, size: 30, color: Colors.white), 
+            label: 'Yeni Ürün Ekle',
+            backgroundColor: Colors.red, 
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.person, size: 30),
+            label: 'Profil',
+            backgroundColor: Colors.red,
+          ),
+        ],
+        currentIndex: _selectedIndex,
+        onTap: _onItemTapped, 
+      ),
+    );
+  }
+
+  void _onItemTapped(int index) {
+    setState(() {
+      _selectedIndex = index;
+    });
+  }
+}
+
+
+
+
+
+
+
+

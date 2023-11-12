@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
+import 'package:telefoncum/fragments/dashboard_of_fragments.dart';
 
 import 'register_page.dart';
 
@@ -27,17 +28,26 @@ class _LoginScreenState extends State<LoginScreen> {
         body: data,
       );
 
-      if (response.statusCode == 200) {
+    if (response.statusCode == 200) {
         print('Giriş Başarılı');
         setState(() {
           errorMessage = '';
         });
+
+        // Giriş başarılı olduğunda DashboardOfFragments ekranına geçiş yap
+        Navigator.push(
+          context,
+          MaterialPageRoute(builder: (BuildContext context) {
+            return DashboardOfFragments();
+          }),
+        );
       } else {
         print('Giriş Başarısız: ${response.body}');
         setState(() {
           errorMessage = 'Kullanıcı adı veya şifre hatalı';
         });
       }
+    
     } catch (e) {
       print('Hata oluştu: $e');
       setState(() {
