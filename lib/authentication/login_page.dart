@@ -1,5 +1,8 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:telefoncum/fragments/dashboard_of_fragments.dart';
 
 import 'register_page.dart';
@@ -28,26 +31,38 @@ class _LoginScreenState extends State<LoginScreen> {
         body: data,
       );
 
-    if (response.statusCode == 200) {
-        print('Giriş Başarılı');
+      if (response.statusCode == 200) {
+        final Map<String, dynamic> responseData = json.decode(response.body);
+        final String token = responseData['token'];
+        final String name = responseData['user']['name'];
+        final String surname = responseData['user']['surname'];
+        final String username = responseData['user']['username'];
+
+         SharedPreferences prefs = await SharedPreferences.getInstance();
+        prefs.setString('email', username);
+        prefs.setString('password', passwordController.text);
+        prefs.setString('token', token);
+
         setState(() {
           errorMessage = '';
         });
 
-        // Giriş başarılı olduğunda DashboardOfFragments ekranına geçiş yap
-        Navigator.push(
-          context,
-          MaterialPageRoute(builder: (BuildContext context) {
-            return DashboardOfFragments();
-          }),
-        );
+       Navigator.pushReplacement(
+            context,
+            MaterialPageRoute(
+              builder: (context) => DashboardOfFragments(
+                token: token,
+                username: username,
+                currentUser: '${name} ${surname}',
+                 ),
+            ));
+        
       } else {
         print('Giriş Başarısız: ${response.body}');
         setState(() {
           errorMessage = 'Kullanıcı adı veya şifre hatalı';
         });
       }
-    
     } catch (e) {
       print('Hata oluştu: $e');
       setState(() {
@@ -134,14 +149,19 @@ class _LoginScreenState extends State<LoginScreen> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                       
                         TextButton(
                           onPressed: () {
-                            Navigator.push(context,MaterialPageRoute(builder: (BuildContext context) {return  RegisterScreen();} ),);
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                  builder: (BuildContext context) {
+                                return RegisterScreen();
+                              }),
+                            );
                           },
                           child: Text('Yeni Kullanıcı Kaydı'),
                         ),
-                         TextButton(
+                        TextButton(
                           onPressed: () {
                             // Şifremi Unuttum
                           },

@@ -5,27 +5,41 @@ import 'package:telefoncum/fragments/profile_fragment.dart';
 import 'package:telefoncum/fragments/repairs_fragment.dart';
 
 class DashboardOfFragments extends StatefulWidget {
+  final String token;
+  final String username;
+  final String currentUser;
+
+  DashboardOfFragments({
+    required this.token,
+    required this.username,
+    required this.currentUser,
+  });
+
   @override
   _DashboardOfFragmentsState createState() => _DashboardOfFragmentsState();
 }
 
 class _DashboardOfFragmentsState extends State<DashboardOfFragments> {
   int _selectedIndex = 0;
+  late List<Widget> _fragments;
 
-  final List<Widget> _fragments = [
-    ProductsFragment(),
-    RepairsFragment(),
-    NewProductFragment(),
-    ProfileFragment(),
-  ];
+  @override
+  void initState() {
+    super.initState();
+    _fragments = [
+      ProductsFragment(token: widget.token),
+      RepairsFragment(),
+      NewProductFragment(),
+      ProfileFragment(),
+    ];
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
         backgroundColor: Colors.red,
-        title: Text('Dashboard'),
-        
+        title: Text('${widget.currentUser}'),
       ),
       body: _fragments[_selectedIndex],
       bottomNavigationBar: BottomNavigationBar(
@@ -33,17 +47,17 @@ class _DashboardOfFragmentsState extends State<DashboardOfFragments> {
           BottomNavigationBarItem(
             icon: Icon(Icons.inventory, size: 30),
             label: 'Ürünlerim',
-            backgroundColor: Colors.red, 
+            backgroundColor: Colors.red,
           ),
           BottomNavigationBarItem(
             icon: Icon(Icons.build, size: 30),
             label: 'Tamir İşlemleri',
-            backgroundColor: Colors.red, 
+            backgroundColor: Colors.red,
           ),
           BottomNavigationBarItem(
-            icon: Icon(Icons.add, size: 30, color: Colors.white), 
+            icon: Icon(Icons.add, size: 30, color: Colors.white),
             label: 'Yeni Ürün Ekle',
-            backgroundColor: Colors.red, 
+            backgroundColor: Colors.red,
           ),
           BottomNavigationBarItem(
             icon: Icon(Icons.person, size: 30),
@@ -52,7 +66,7 @@ class _DashboardOfFragmentsState extends State<DashboardOfFragments> {
           ),
         ],
         currentIndex: _selectedIndex,
-        onTap: _onItemTapped, 
+        onTap: _onItemTapped,
       ),
     );
   }
@@ -63,11 +77,3 @@ class _DashboardOfFragmentsState extends State<DashboardOfFragments> {
     });
   }
 }
-
-
-
-
-
-
-
-
