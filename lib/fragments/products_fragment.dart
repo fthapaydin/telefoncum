@@ -42,16 +42,11 @@ class _ProductsFragmentState extends State<ProductsFragment> {
           setState(() {
             products = List<Map<String, dynamic>>.from(productsData);
           });
-        } else {
-          // Handle null or unexpected response format
-          print('Error: Unexpected response format');
-        }
+        } 
       } else {
-        // Handle HTTP error
         print('HTTP Error: ${response.statusCode}');
       }
     } catch (error) {
-      // Handle other errors
       print('Error: $error');
     }
   }
