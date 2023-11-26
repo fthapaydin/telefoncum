@@ -112,7 +112,7 @@ class _ProductEditScreenState extends State<ProductEditScreen> {
 
   Future<void> _editProduct() async {
     final editedProduct = {
-      "id": widget.product['id'],
+     "product_id": widget.product['id'],
       "warranty": warrantyController.text,
       "purchased_price": purchasedPriceController.text,
       "selling_price": sellingPriceController.text,
@@ -123,19 +123,6 @@ class _ProductEditScreenState extends State<ProductEditScreen> {
       "is_second_hand": "1",
       "accessories": accessoriesController.text,
       "descriptions": descriptionsController.text,
-      "product": {
-        "name": nameController.text,
-        "brand": "Apple", 
-        "os": "iOS", // Örneğin, sabit bir değer
-        "processor": "A17 Pro", // Örneğin, sabit bir değer
-        "internal_memory": internalMemoryController.text,
-        "screen_size": screenSizeController.text,
-        "ram_memory": "6GB", // Örneğin, sabit bir değer
-        "back_camera": "12.1 MP", // Örneğin, sabit bir değer
-        "front_camera": "12 MP", // Örneğin, sabit bir değer
-        "color": colorController.text,
-        "battery": batteryController.text,
-      },
     };
 
     try {
@@ -154,11 +141,9 @@ class _ProductEditScreenState extends State<ProductEditScreen> {
         Navigator.pop(context, editedProduct);
       } else {
         print('HTTP Error: ${response.statusCode}');
-        // Hata durumunda kullanıcıya bir mesaj gösterebilirsiniz.
       }
     } catch (error) {
       print('Error: $error');
-      // Hata durumunda kullanıcıya bir mesaj gösterebilirsiniz.
     }
   }
 }
