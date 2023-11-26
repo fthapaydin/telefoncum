@@ -2,7 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
-import 'package:telefoncum/fragments/add_product.dart';
+import 'package:telefoncum/screens/add_product.dart';
 import 'package:telefoncum/screens/edit_product.dart';
 import 'package:telefoncum/screens/product_detail.dart';
 
@@ -37,6 +37,63 @@ class _ProductsFragmentState extends State<ProductsFragment> {
     );
   }
 
+    Future<void> _deleteProduct(int productId) async {
+    final url = Uri.parse('https://alikvkli.dev/api/product');
+
+    try {
+      final response = await http.delete(
+        url.replace(queryParameters: {'product_id': '$productId'}),
+        headers: {
+          'Authorization': 'Bearer ${widget.token}',
+          'Accept': 'application/json',
+          'Content-type': 'application/json',
+        },
+      );
+
+      if (response.statusCode == 200) {
+        print('Product deleted successfully');
+
+        await _fetchProducts();
+
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Product deleted successfully'),
+          ),
+        );
+      } else {
+        print('HTTP Error: ${response.statusCode}');
+      }
+    } catch (error) {
+      print('Error: $error');
+    }
+  }
+void _confirmDeleteProduct(int productId) {
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: Text('Confirm Delete'),
+          content: Text('Are you sure you want to delete this product?'),
+          actions: <Widget>[
+            TextButton(
+              onPressed: () {
+                Navigator.of(context).pop();
+              },
+              child: Text('Cancel'),
+            ),
+            TextButton(
+              onPressed: () {
+                _deleteProduct(productId);
+                Navigator.of(context).pop();
+              },
+              child: Text('Delete'),
+            ),
+          ],
+        );
+      },
+    );
+  }
+  
   Future<void> _fetchProducts() async {
     final url = Uri.parse('https://alikvkli.dev/api/product');
     try {
@@ -101,7 +158,9 @@ class _ProductsFragmentState extends State<ProductsFragment> {
         onPressed: () {
           Navigator.push(
             context,
-            MaterialPageRoute(builder: (context) => NewProductFragment()),
+            MaterialPageRoute(builder: (context) => NewProductFragment(
+              token: widget.token,
+            )),
           ).then((newProduct) {
             if (newProduct != null) {
               _updateProductList(newProduct);
@@ -122,13 +181,16 @@ class _ProductsFragmentState extends State<ProductsFragment> {
         subtitle: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Internal Memory: ${product['product']['internal_memory'] ?? ''}'),
+            Text(
+                'Internal Memory: ${product['product']['internal_memory'] ?? ''}'),
             Text('Color: ${product['product']['color'] ?? ''}'),
             Text('Battery: ${product['product']['battery'] ?? ''}'),
             Text('Screen Size: ${product['product']['screen_size'] ?? ''}'),
             Text('Purchased Price: ${product['purchased_price'] ?? ''}'),
-            Text('Estimated Selling Price: ${product['estimated_selling_price'] ?? ''}'),
-            Text('Accessories: ${_getDisplayAccessories(product['accessories'])}'),
+            Text(
+                'Estimated Selling Price: ${product['estimated_selling_price'] ?? ''}'),
+            Text(
+                'Accessories: ${_getDisplayAccessories(product['accessories'])}'),
           ],
         ),
         trailing: Row(
@@ -148,7 +210,10 @@ class _ProductsFragmentState extends State<ProductsFragment> {
             ),
             IconButton(
               icon: Icon(Icons.delete),
-              onPressed: () {},
+              onPressed: () {
+                      _confirmDeleteProduct(product['id']);
+
+              },
             ),
           ],
         ),
@@ -160,8 +225,10 @@ class _ProductsFragmentState extends State<ProductsFragment> {
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (context) => ProductEditScreen(product: product , 
-        token: widget.token,),
+        builder: (context) => ProductEditScreen(
+          product: product,
+          token: widget.token,
+        ),
       ),
     ).then((editedProduct) {
       if (editedProduct != null) {
@@ -172,7 +239,8 @@ class _ProductsFragmentState extends State<ProductsFragment> {
 
   void _updateProductList(Map<String, dynamic> updatedProduct) {
     setState(() {
-      final index = products.indexWhere((product) => product['id'] == updatedProduct['id']);
+      final index = products
+          .indexWhere((product) => product['id'] == updatedProduct['id']);
       if (index != -1) {
         products[index] = updatedProduct;
       }

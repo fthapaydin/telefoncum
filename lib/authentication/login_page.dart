@@ -1,11 +1,11 @@
+
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:telefoncum/authentication/register_page.dart';
 import 'package:telefoncum/fragments/dashboard_of_fragments.dart';
-
-import 'register_page.dart';
 
 class LoginScreen extends StatefulWidget {
   @override
@@ -17,6 +17,32 @@ class _LoginScreenState extends State<LoginScreen> {
   final TextEditingController passwordController = TextEditingController();
   bool isPasswordVisible = false;
   String errorMessage = '';
+
+  @override
+  void initState() {
+    super.initState();
+    _checkLoggedIn();
+  }
+
+  Future<void> _checkLoggedIn() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    String? token = prefs.getString('token');
+
+    if (token != null) {
+      // If a token is present, the user is already logged in.
+      // Navigate to the DashboardOfFragments screen.
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(
+          builder: (context) => DashboardOfFragments(
+            token: token,
+            username: prefs.getString('email') ?? '',
+            currentUser: '',
+          ),
+        ),
+      );
+    }
+  }
 
   Future<void> _login() async {
     final String apiUrl = 'https://alikvkli.dev/api/oauth/login';
@@ -36,10 +62,9 @@ class _LoginScreenState extends State<LoginScreen> {
         final String token = responseData['token'];
         final String name = responseData['user']['name'];
         final String surname = responseData['user']['surname'];
-        final String username = responseData['user']['username'];
 
-         SharedPreferences prefs = await SharedPreferences.getInstance();
-        prefs.setString('email', username);
+        SharedPreferences prefs = await SharedPreferences.getInstance();
+        prefs.setString('email', usernameController.text);
         prefs.setString('password', passwordController.text);
         prefs.setString('token', token);
 
@@ -47,16 +72,16 @@ class _LoginScreenState extends State<LoginScreen> {
           errorMessage = '';
         });
 
-       Navigator.pushReplacement(
-            context,
-            MaterialPageRoute(
-              builder: (context) => DashboardOfFragments(
-                token: token,
-                username: username,
-                currentUser: '${name} ${surname}',
-                 ),
-            ));
-        
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(
+            builder: (context) => DashboardOfFragments(
+              token: token,
+              username: usernameController.text,
+              currentUser: '$name $surname',
+            ),
+          ),
+        );
       } else {
         print('Giriş Başarısız: ${response.body}');
         setState(() {
@@ -71,7 +96,9 @@ class _LoginScreenState extends State<LoginScreen> {
     }
   }
 
-  @override
+
+ 
+ @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
@@ -171,6 +198,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                   ],
                 ),
+                
               ),
             ),
           ],
@@ -178,4 +206,5 @@ class _LoginScreenState extends State<LoginScreen> {
       ),
     );
   }
+
 }

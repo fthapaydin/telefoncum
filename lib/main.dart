@@ -1,13 +1,13 @@
+
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:telefoncum/authentication/login_page.dart';
 import 'package:telefoncum/langauge.dart';
 
-main() async {
+void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await GetStorage.init();
-
 
   runApp(MyApp());
 }
@@ -27,7 +27,21 @@ class MyApp extends StatelessWidget {
               : Dil.en,
       fallbackLocale: Dil.varsayilan,
       debugShowCheckedModeBanner: false,
-      home: LoginScreen(),
+      home: box.read('token') == null ? LoginScreen() : DashboardScreen(),
+    );
+  }
+}
+
+class DashboardScreen extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: Text('Home'),
+      ),
+      body: Center(
+        child: Text('Welcome to the App!'),
+      ),
     );
   }
 }

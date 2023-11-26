@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:telefoncum/fragments/add_product.dart';
 import 'package:telefoncum/fragments/products_fragment.dart';
 import 'package:telefoncum/fragments/profile_fragment.dart';
 import 'package:telefoncum/fragments/repairs_fragment.dart';
+import 'package:telefoncum/screens/add_product.dart';
 
 class DashboardOfFragments extends StatefulWidget {
   final String token;
@@ -29,7 +29,9 @@ class _DashboardOfFragmentsState extends State<DashboardOfFragments> {
     _fragments = [
       ProductsFragment(token: widget.token),
       RepairsFragment(),
-      NewProductFragment(),
+      NewProductFragment(
+        token: widget.token,
+      ),
       ProfileFragment(),
     ];
   }
