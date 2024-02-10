@@ -1,7 +1,7 @@
-
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:telefoncum/authentication/register_page.dart';
@@ -17,11 +17,14 @@ class _LoginScreenState extends State<LoginScreen> {
   final TextEditingController passwordController = TextEditingController();
   bool isPasswordVisible = false;
   String errorMessage = '';
+  String currentUser = '';
+
+  final String apiUrl = "https://alikvkli.dev/api";
 
   @override
   void initState() {
     super.initState();
-    _checkLoggedIn();
+  //  _checkLoggedIn();
   }
 
   Future<void> _checkLoggedIn() async {
@@ -29,15 +32,17 @@ class _LoginScreenState extends State<LoginScreen> {
     String? token = prefs.getString('token');
 
     if (token != null) {
-      // If a token is present, the user is already logged in.
-      // Navigate to the DashboardOfFragments screen.
+      setState(() {
+        currentUser = '${prefs.getString('currentUser') ?? ''}';
+      });
+
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(
           builder: (context) => DashboardOfFragments(
             token: token,
-            username: prefs.getString('email') ?? '',
-            currentUser: '',
+            apiUrl: apiUrl,
+            currentUser: currentUser,
           ),
         ),
       );
@@ -45,7 +50,6 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   Future<void> _login() async {
-    final String apiUrl = 'https://alikvkli.dev/api/oauth/login';
     final Map<String, String> data = {
       'username': usernameController.text,
       'password': passwordController.text,
@@ -53,20 +57,22 @@ class _LoginScreenState extends State<LoginScreen> {
 
     try {
       final http.Response response = await http.post(
-        Uri.parse(apiUrl),
+        Uri.parse('$apiUrl/oauth/login'),
         body: data,
       );
 
       if (response.statusCode == 200) {
         final Map<String, dynamic> responseData = json.decode(response.body);
         final String token = responseData['token'];
-        final String name = responseData['user']['name'];
-        final String surname = responseData['user']['surname'];
+        String name = responseData['user']['name'];
+        String surname = responseData['user']['surname'];
+        String currentUser = '$name $surname';
 
         SharedPreferences prefs = await SharedPreferences.getInstance();
         prefs.setString('email', usernameController.text);
         prefs.setString('password', passwordController.text);
         prefs.setString('token', token);
+        prefs.setString('currentUser', currentUser);
 
         setState(() {
           errorMessage = '';
@@ -77,32 +83,26 @@ class _LoginScreenState extends State<LoginScreen> {
           MaterialPageRoute(
             builder: (context) => DashboardOfFragments(
               token: token,
-              username: usernameController.text,
-              currentUser: '$name $surname',
+              apiUrl: apiUrl,
+              currentUser: currentUser,
             ),
           ),
         );
       } else {
-        print('Giriş Başarısız: ${response.body}');
         setState(() {
-          errorMessage = 'Kullanıcı adı veya şifre hatalı';
+          errorMessage = 'invalid_email_or_password'.tr;
         });
       }
     } catch (e) {
-      print('Hata oluştu: $e');
-      setState(() {
-        errorMessage = 'Bir hata oluştu, lütfen tekrar deneyin';
-      });
+     
     }
   }
 
-
- 
- @override
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text('Giriş Yap'),
+        title: Text('login'.tr),
         centerTitle: true,
       ),
       body: Padding(
@@ -131,7 +131,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     TextField(
                       controller: usernameController,
                       decoration: InputDecoration(
-                        labelText: 'Kullanıcı Adı',
+                        labelText: 'username'.tr,
                         border: OutlineInputBorder(),
                       ),
                     ),
@@ -140,7 +140,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       controller: passwordController,
                       obscureText: !isPasswordVisible,
                       decoration: InputDecoration(
-                        labelText: 'Şifre',
+                        labelText: 'passowrd'.tr,
                         border: OutlineInputBorder(),
                         suffixIcon: IconButton(
                           icon: Icon(
@@ -170,7 +170,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     SizedBox(height: 16.0),
                     ElevatedButton(
                       onPressed: _login,
-                      child: Text('Giriş Yap'),
+                      child: Text('login'.tr),
                     ),
                     SizedBox(height: 8.0),
                     Row(
@@ -186,19 +186,18 @@ class _LoginScreenState extends State<LoginScreen> {
                               }),
                             );
                           },
-                          child: Text('Yeni Kullanıcı Kaydı'),
+                          child: Text('register'.tr),
                         ),
                         TextButton(
                           onPressed: () {
                             // Şifremi Unuttum
                           },
-                          child: Text('Şifrenizi mi unuttunuz?'),
+                          child: Text('password_forget'.tr),
                         ),
                       ],
                     ),
                   ],
                 ),
-                
               ),
             ),
           ],
@@ -206,5 +205,4 @@ class _LoginScreenState extends State<LoginScreen> {
       ),
     );
   }
-
 }

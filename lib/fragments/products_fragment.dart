@@ -8,8 +8,11 @@ import 'package:telefoncum/screens/product_detail.dart';
 
 class ProductsFragment extends StatefulWidget {
   final String token;
+  final String apiUrl;
 
-  ProductsFragment({required this.token});
+
+  ProductsFragment({required this.token,
+  required this.apiUrl});
 
   @override
   _ProductsFragmentState createState() => _ProductsFragmentState();
@@ -38,7 +41,7 @@ class _ProductsFragmentState extends State<ProductsFragment> {
   }
 
     Future<void> _deleteProduct(int productId) async {
-    final url = Uri.parse('https://alikvkli.dev/api/product');
+    final url = Uri.parse('${widget.apiUrl}/api/product');
 
     try {
       final response = await http.delete(
@@ -51,7 +54,6 @@ class _ProductsFragmentState extends State<ProductsFragment> {
       );
 
       if (response.statusCode == 200) {
-        print('Product deleted successfully');
 
         await _fetchProducts();
 
@@ -61,10 +63,8 @@ class _ProductsFragmentState extends State<ProductsFragment> {
           ),
         );
       } else {
-        print('HTTP Error: ${response.statusCode}');
       }
     } catch (error) {
-      print('Error: $error');
     }
   }
 void _confirmDeleteProduct(int productId) {
@@ -95,7 +95,7 @@ void _confirmDeleteProduct(int productId) {
   }
   
   Future<void> _fetchProducts() async {
-    final url = Uri.parse('https://alikvkli.dev/api/product');
+    final url = Uri.parse('${widget.apiUrl}/product');
     try {
       final response = await http.get(
         url,
@@ -118,10 +118,8 @@ void _confirmDeleteProduct(int productId) {
           });
         }
       } else {
-        print('HTTP Error: ${response.statusCode}');
       }
     } catch (error) {
-      print('Error: $error');
     }
   }
 
@@ -160,6 +158,7 @@ void _confirmDeleteProduct(int productId) {
             context,
             MaterialPageRoute(builder: (context) => NewProductFragment(
               token: widget.token,
+              apiUrl: widget.apiUrl,
             )),
           ).then((newProduct) {
             if (newProduct != null) {

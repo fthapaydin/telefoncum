@@ -6,8 +6,9 @@ import 'package:http/http.dart' as http;
 
 class NewProductFragment extends StatefulWidget {
   final String token;
+  final String apiUrl;
    
-   NewProductFragment({required this.token});
+   NewProductFragment({required this.token, required this.apiUrl});
   @override
   _NewProductFragmentState createState() => _NewProductFragmentState();
 }
@@ -98,7 +99,7 @@ class _NewProductFragmentState extends State<NewProductFragment> {
   }
 
   Future<void> _createNewProduct() async {
-    final url = Uri.parse('https://alikvkli.dev/api/product');
+    final url = Uri.parse('${widget.apiUrl}/product');
 
     final Map<String, dynamic> newProduct = {
       "warranty": warrantyController.text,
@@ -140,12 +141,12 @@ class _NewProductFragmentState extends State<NewProductFragment> {
       );
 
       if (response.statusCode == 200) {
-        print('Product created successfully');
+       
       } else {
-        print('HTTP Error: ${response.statusCode}');
+       
       }
     } catch (error) {
-      print('Error: $error');
+   
     }
   }
 }

@@ -1,18 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:telefoncum/fragments/products_fragment.dart';
 import 'package:telefoncum/fragments/profile_fragment.dart';
-import 'package:telefoncum/fragments/repairs_fragment.dart';
 import 'package:telefoncum/screens/add_product.dart';
 
 class DashboardOfFragments extends StatefulWidget {
   final String token;
-  final String username;
   final String currentUser;
+  final String apiUrl;
 
   DashboardOfFragments({
     required this.token,
-    required this.username,
     required this.currentUser,
+    required this.apiUrl,
   });
 
   @override
@@ -27,10 +26,13 @@ class _DashboardOfFragmentsState extends State<DashboardOfFragments> {
   void initState() {
     super.initState();
     _fragments = [
-      ProductsFragment(token: widget.token),
-      RepairsFragment(),
+      ProductsFragment(
+        token: widget.token,
+        apiUrl: widget.apiUrl,
+      ),
       NewProductFragment(
         token: widget.token,
+        apiUrl: widget.apiUrl,
       ),
       ProfileFragment(),
     ];
@@ -51,11 +53,7 @@ class _DashboardOfFragmentsState extends State<DashboardOfFragments> {
             label: 'Ürünlerim',
             backgroundColor: Colors.red,
           ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.build, size: 30),
-            label: 'Tamir İşlemleri',
-            backgroundColor: Colors.red,
-          ),
+
           BottomNavigationBarItem(
             icon: Icon(Icons.add, size: 30, color: Colors.white),
             label: 'Yeni Ürün Ekle',

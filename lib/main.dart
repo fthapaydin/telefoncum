@@ -17,7 +17,6 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    print(Get.locale);
     return GetMaterialApp(
       translations: Dil(),
       locale: box.read("dil") == null

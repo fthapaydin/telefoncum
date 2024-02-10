@@ -127,7 +127,7 @@ class _ProductEditScreenState extends State<ProductEditScreen> {
 
     try {
       final response = await http.put(
-        Uri.parse('https://alikvkli.dev/api/product'),
+        Uri.parse('http://127.0.0.1:8000'),
         headers: {
            'Authorization': 'Bearer ${widget.token}',
           'Accept': 'application/json',

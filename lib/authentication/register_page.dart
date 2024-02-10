@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:telefoncum/authentication/login_page.dart';
+import 'package:get/get.dart';
+
 
 class RegisterScreen extends StatefulWidget {
   @override
@@ -118,20 +120,17 @@ class _RegisterScreenState extends State<RegisterScreen> {
       );
 
       if (response.statusCode == 200) {
-        print('Kayıt Başarılı');
         setState(() {
           successMessage = 'Kayıt başarıyla tamamlandı.';
         });
         _showSuccessSnackBar('Kayıt başarıyla tamamlandı');
       } else {
-        print('Kayıt Başarısız: ${response.body}');
         setState(() {
           successMessage = '';
         });
         _showErrorSnackBar('Kayıt başarısız: ${response.body}');
       }
     } catch (e) {
-      print('Hata oluştu: $e');
       setState(() {
         successMessage = '';
       });

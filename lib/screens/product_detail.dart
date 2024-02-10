@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 
 class ProductDetailScreen extends StatelessWidget {
@@ -13,66 +12,77 @@ class ProductDetailScreen extends StatelessWidget {
         title: Text('Product Detail'),
       ),
       body: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        child: FittedBox(
-          fit: BoxFit.contain,
-          child: DataTable(
-            columns: [
-              DataColumn(
-                label: Text('Field'),
-                numeric: false,
-                tooltip: 'Product Field',
+        scrollDirection: Axis.vertical,
+        child: Padding(
+          padding: const EdgeInsets.all(16.0),
+          child: Card(
+            elevation: 5,
+            child: Padding(
+              padding: const EdgeInsets.all(16.0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  buildDataRow('ID', product['id'] ?? ''),
+                  buildDivider(),
+                  buildDataRow('Name', product['product']['name'] ?? ''),
+                  buildDivider(),
+                  buildDataRow('Brand', product['product']['brand'] ?? ''),
+                  buildDivider(),
+                  buildDataRow('OS', product['product']['os'] ?? ''),
+                  buildDivider(),
+                  buildDataRow('Processor', product['product']['processor'] ?? ''),
+                  buildDivider(),
+                  buildDataRow(
+                      'Internal Memory', product['product']['internal_memory'] ?? ''),
+                  buildDivider(),
+                  buildDataRow('Color', product['product']['color'] ?? ''),
+                  buildDivider(),
+                  buildDataRow(
+                      'Front Camera', product['product']['front_camera'] ?? ''),
+                  buildDivider(),
+                  buildDataRow(
+                      'Back Camera', product['product']['back_camera'] ?? ''),
+                  buildDivider(),
+                  buildDataRow('Battery', product['product']['battery'] ?? ''),
+                  buildDivider(),
+                  buildDataRow(
+                      'Screen Size', product['product']['screen_size'] ?? ''),
+                  buildDivider(),
+                  buildDataRow('Warranty', product['warranty'] ?? ''),
+                  buildDivider(),
+                  buildDataRow('Purchased Price', product['purchased_price'] ?? ''),
+                  buildDivider(),
+                  buildDataRow('Selling Price', product['selling_price'] ?? ''),
+                  buildDivider(),
+                  buildDataRow('Estimated Selling Price',
+                      product['estimated_selling_price'] ?? ''),
+                  buildDivider(),
+                  buildDataRow('Accessories',
+                      _getDisplayAccessories(product['accessories'])),
+                  buildDivider(),
+                  buildDataRow('Date of Purchase', product['date_of_purchase'] ?? ''),
+                ],
               ),
-              DataColumn(
-                label: Text('Value'),
-                numeric: false,
-                tooltip: 'Value',
-              ),
-            ],
-            rows: [
-              buildDataRow('ID', product['id'].toString()),
-              buildDataRow('Name', product['product']['name']),
-              buildDataRow('Brand', product['product']['brand']),
-              buildDataRow('OS', product['product']['os']),
-              buildDataRow('Processor', product['product']['processor']),
-              buildDataRow('Internal Memory', product['product']['internal_memory']),
-              buildDataRow('Color', product['product']['color']),
-              buildDataRow('Front Camera', product['product']['front_camera']),
-              buildDataRow('Back Camera', product['product']['back_camera']),
-              buildDataRow('Battery', product['product']['battery']),
-              buildDataRow('Screen Size', product['product']['screen_size']),
-              buildDataRow('Warranty', product['warranty']),
-              buildDataRow('Purchased Price', product['purchased_price']),
-              buildDataRow('Selling Price', product['selling_price']),
-              buildDataRow('Estimated Selling Price', product['estimated_selling_price']),
-              buildDataRow('Accessories', _getDisplayAccessories(product['accessories'])),
-              buildDataRow('Date of Purchase', product['date_of_purchase']),
-            ],
+            ),
           ),
         ),
       ),
     );
   }
 
-  DataRow buildDataRow(String label, String value) {
-    return DataRow(
-      cells: [
-        DataCell(
-          Text(
-            label,
-            style: TextStyle(
-              fontWeight: FontWeight.bold,
-              fontSize: 16.0,
-            ),
-          ),
+  Widget buildDataRow(String label, dynamic value) {
+    return ListTile(
+      title: Text(
+        label,
+        style: TextStyle(
+          fontWeight: FontWeight.bold,
+          fontSize: 16.0,
         ),
-        DataCell(
-          Text(
-            value,
-            style: TextStyle(fontSize: 14.0),
-          ),
-        ),
-      ],
+      ),
+      subtitle: Text(
+        value.toString(),
+        style: TextStyle(fontSize: 14.0),
+      ),
     );
   }
 
@@ -84,5 +94,12 @@ class ProductDetailScreen extends StatelessWidget {
     } else {
       return '';
     }
+  }
+
+  Widget buildDivider() {
+    return Divider(
+      thickness: 1.0,
+      color: Colors.grey,
+    );
   }
 }
