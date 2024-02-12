@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:http/http.dart' as http;
 import 'package:telefoncum/authentication/login_page.dart';
-import 'package:get/get.dart';
 
 
 class RegisterScreen extends StatefulWidget {
@@ -28,6 +28,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
   Future<void> _register() async {
     final String apiUrl = 'https://alikvkli.dev/api/oauth/register';
+
     final Map<String, String> data = {
       'username': usernameController.text,
       'password': passwordController.text,
@@ -40,9 +41,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
     // Form doğrulama
     if (usernameController.text.isEmpty) {
       setState(() {
-        errorMessageUsername = 'Kullanıcı adı boş bırakılamaz';
+        errorMessageUsername = 'username_required'.tr;
       });
-      _showErrorSnackBar('Kullanıcı adı boş bırakılamaz');
+      _showErrorSnackBar('username_required'.tr);
       return;
     } else {
       setState(() {
@@ -52,9 +53,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
     if (passwordController.text.isEmpty) {
       setState(() {
-        errorMessagePassword = 'Şifre boş bırakılamaz';
+        errorMessagePassword = 'password_required';
       });
-      _showErrorSnackBar('Şifre boş bırakılamaz');
+      _showErrorSnackBar('password_required');
       return;
     } else {
       setState(() {
@@ -64,9 +65,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
     if (emailController.text.isEmpty) {
       setState(() {
-        errorMessageEmail = 'E-posta boş bırakılamaz';
+        errorMessageEmail = 'email_required';
       });
-      _showErrorSnackBar('E-posta boş bırakılamaz');
+      _showErrorSnackBar('emai_required');
       return;
     } else {
       setState(() {
@@ -76,9 +77,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
     if (nameController.text.isEmpty) {
       setState(() {
-        errorMessageName = 'Ad boş bırakılamaz';
+        errorMessageName = 'name_required';
       });
-      _showErrorSnackBar('Ad boş bırakılamaz');
+      _showErrorSnackBar('name_required');
       return;
     } else {
       setState(() {
@@ -88,9 +89,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
     if (surnameController.text.isEmpty) {
       setState(() {
-        errorMessageSurname = 'Soyad boş bırakılamaz';
+        errorMessageSurname = 'surname_required';
       });
-      _showErrorSnackBar('Soyad boş bırakılamaz');
+      _showErrorSnackBar('surname_required');
       return;
     } else {
       setState(() {
@@ -121,9 +122,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
       if (response.statusCode == 200) {
         setState(() {
-          successMessage = 'Kayıt başarıyla tamamlandı.';
+          successMessage = 'register_success.';
         });
-        _showSuccessSnackBar('Kayıt başarıyla tamamlandı');
+        _showSuccessSnackBar('register_success');
       } else {
         setState(() {
           successMessage = '';
@@ -131,10 +132,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
         _showErrorSnackBar('Kayıt başarısız: ${response.body}');
       }
     } catch (e) {
-      setState(() {
-        successMessage = '';
-      });
-      _showErrorSnackBar('Bir hata oluştu, lütfen tekrar deneyin');
+      
+      _showErrorSnackBar('error'.tr);
     }
   }
 
@@ -160,7 +159,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text('Kayıt Ol'),
+        title: Text('register'.tr),
         centerTitle: true,
       ),
       body: Padding(
@@ -190,7 +189,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       TextField(
                         controller: usernameController,
                         decoration: InputDecoration(
-                          labelText: 'Kullanıcı Adı',
+                          labelText: 'username'.tr,
                           errorText: errorMessageUsername,
                           border: OutlineInputBorder(),
                         ),
@@ -207,7 +206,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         controller: passwordController,
                         obscureText: !isPasswordVisible,
                         decoration: InputDecoration(
-                          labelText: 'Şifre',
+                          labelText: 'password'.tr,
                           errorText: errorMessagePassword,
                           border: OutlineInputBorder(),
                           suffixIcon: IconButton(
@@ -235,7 +234,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       TextField(
                         controller: emailController,
                         decoration: InputDecoration(
-                          labelText: 'E-posta',
+                          labelText: 'email'.tr,
                           errorText: errorMessageEmail,
                           border: OutlineInputBorder(),
                         ),
@@ -251,7 +250,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       TextField(
                         controller: nameController,
                         decoration: InputDecoration(
-                          labelText: 'Ad',
+                          labelText: 'name'.tr,
                           errorText: errorMessageName,
                           border: OutlineInputBorder(),
                         ),
@@ -267,7 +266,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       TextField(
                         controller: surnameController,
                         decoration: InputDecoration(
-                          labelText: 'Soyad',
+                          labelText: 'surname'.tr,
                           errorText: errorMessageSurname,
                           border: OutlineInputBorder(),
                         ),
@@ -284,7 +283,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         controller: telephoneController,
                         keyboardType: TextInputType.phone,
                         decoration: InputDecoration(
-                          labelText: 'Telefon',
+                          labelText: 'phone'.tr,
                           errorText: errorMessageTelephone,
                           border: OutlineInputBorder(),
                         ),
@@ -310,13 +309,13 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       SizedBox(height: 16.0),
                       ElevatedButton(
                         onPressed: _register,
-                        child: Text('Kayıt Ol'),
+                        child: Text('register'.tr),
                       ),
                       SizedBox(height: 8.0),
                       Column(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text('Zaten üye misiniz?'),
+                          Text('zaten_kayitlimisin'.tr),
                           TextButton(
                             onPressed: () {
                               Navigator.push(
@@ -327,7 +326,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                 }),
                               );
                             },
-                            child: Text('Giriş Yap'),
+                            child: Text('login'.tr),
                           ),
                         ],
                       ),

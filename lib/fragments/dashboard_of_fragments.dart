@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:telefoncum/fragments/products_fragment.dart';
 import 'package:telefoncum/fragments/profile_fragment.dart';
 import 'package:telefoncum/screens/add_product.dart';
+
 
 class DashboardOfFragments extends StatefulWidget {
   final String token;
@@ -50,18 +52,18 @@ class _DashboardOfFragmentsState extends State<DashboardOfFragments> {
         items: [
           BottomNavigationBarItem(
             icon: Icon(Icons.inventory, size: 30),
-            label: 'Ürünlerim',
+            label: 'products'.tr,
             backgroundColor: Colors.red,
           ),
 
           BottomNavigationBarItem(
             icon: Icon(Icons.add, size: 30, color: Colors.white),
-            label: 'Yeni Ürün Ekle',
+            label: 'add_new_product'.tr,
             backgroundColor: Colors.red,
           ),
           BottomNavigationBarItem(
             icon: Icon(Icons.person, size: 30),
-            label: 'Profil',
+            label: 'profil'.tr,
             backgroundColor: Colors.red,
           ),
         ],

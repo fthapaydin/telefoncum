@@ -2,12 +2,15 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
+import 'package:get/get.dart';
+
 
 class ProductEditScreen extends StatefulWidget {
   final Map<String, dynamic> product;
   final String token;
+  final String apiUrl;
 
-  ProductEditScreen({required this.product, required this.token});
+  ProductEditScreen({required this.product, required this.token, required this.apiUrl});
 
   @override
   _ProductEditScreenState createState() => _ProductEditScreenState();
@@ -49,7 +52,7 @@ class _ProductEditScreenState extends State<ProductEditScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text('Edit Product'),
+        title: Text('edit_product'.tr),
       ),
       body: SingleChildScrollView(
         child: Padding(
@@ -140,10 +143,9 @@ class _ProductEditScreenState extends State<ProductEditScreen> {
       if (response.statusCode == 200) {
         Navigator.pop(context, editedProduct);
       } else {
-        print('HTTP Error: ${response.statusCode}');
+        
       }
     } catch (error) {
-      print('Error: $error');
     }
   }
 }

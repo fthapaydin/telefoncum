@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:http/http.dart' as http;
 import 'package:telefoncum/screens/add_product.dart';
 import 'package:telefoncum/screens/edit_product.dart';
@@ -59,7 +60,7 @@ class _ProductsFragmentState extends State<ProductsFragment> {
 
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Product deleted successfully'),
+            content: Text('deleted_success'.tr),
           ),
         );
       } else {
@@ -72,21 +73,21 @@ void _confirmDeleteProduct(int productId) {
       context: context,
       builder: (BuildContext context) {
         return AlertDialog(
-          title: Text('Confirm Delete'),
-          content: Text('Are you sure you want to delete this product?'),
+          title: Text('confirm'.tr),
+          content: Text('delete_question'.tr),
           actions: <Widget>[
             TextButton(
               onPressed: () {
                 Navigator.of(context).pop();
               },
-              child: Text('Cancel'),
+              child: Text('cancel'.tr),
             ),
             TextButton(
               onPressed: () {
                 _deleteProduct(productId);
                 Navigator.of(context).pop();
               },
-              child: Text('Delete'),
+              child: Text('delete'.tr),
             ),
           ],
         );
@@ -127,7 +128,7 @@ void _confirmDeleteProduct(int productId) {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text('Ürünlerim Fragment'),
+        title: Text('products'.tr),
       ),
       body: Column(
         children: [
@@ -137,7 +138,7 @@ void _confirmDeleteProduct(int productId) {
               controller: searchController,
               onChanged: _filterProducts,
               decoration: InputDecoration(
-                labelText: 'Search',
+                labelText: 'search'.tr,
                 border: OutlineInputBorder(),
               ),
             ),
@@ -225,6 +226,7 @@ void _confirmDeleteProduct(int productId) {
       context,
       MaterialPageRoute(
         builder: (context) => ProductEditScreen(
+          apiUrl: widget.apiUrl,
           product: product,
           token: widget.token,
         ),
