@@ -3,7 +3,6 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:http/http.dart' as http;
-import 'package:telefoncum/screens/add_product.dart';
 import 'package:telefoncum/screens/edit_product.dart';
 import 'package:telefoncum/screens/product_detail.dart';
 
@@ -153,6 +152,18 @@ void _confirmDeleteProduct(int productId) {
           ),
         ],
       ),
+     floatingActionButton: FloatingActionButton(
+  onPressed: () {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (context) => TotalEarningsScreen(products: products)),
+    );
+  },
+  child: Icon(Icons.attach_money),
+),
+
+
+      /*
       floatingActionButton: FloatingActionButton(
         onPressed: () {
           Navigator.push(
@@ -169,57 +180,61 @@ void _confirmDeleteProduct(int productId) {
         },
         child: Icon(Icons.add),
       ),
+      */
     );
   }
 
-  Widget buildProductCard(Map<String, dynamic> product) {
-    return Card(
-      margin: EdgeInsets.all(8.0),
-      elevation: 4.0,
-      child: ListTile(
-        title: Text(product['product']['name'] ?? ''),
-        subtitle: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-                'Internal Memory: ${product['product']['internal_memory'] ?? ''}'),
-            Text('Color: ${product['product']['color'] ?? ''}'),
-            Text('Battery: ${product['product']['battery'] ?? ''}'),
-            Text('Screen Size: ${product['product']['screen_size'] ?? ''}'),
-            Text('Purchased Price: ${product['purchased_price'] ?? ''}'),
-            Text(
-                'Estimated Selling Price: ${product['estimated_selling_price'] ?? ''}'),
-            Text(
-                'Accessories: ${_getDisplayAccessories(product['accessories'])}'),
-          ],
-        ),
-        trailing: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            IconButton(
-              icon: Icon(Icons.info),
-              onPressed: () {
-                _showProductDetail(product);
-              },
-            ),
-            IconButton(
-              icon: Icon(Icons.edit),
-              onPressed: () {
-                _editProduct(product);
-              },
-            ),
-            IconButton(
-              icon: Icon(Icons.delete),
-              onPressed: () {
-                      _confirmDeleteProduct(product['id']);
 
-              },
-            ),
-          ],
-        ),
+Widget buildProductCard(Map<String, dynamic> product) {
+  // Toplam harcanan para, beklenen satış geliri ve gerçekleşen satış geliri hesaplamaları
+  int totalPurchasedPrice = int.tryParse(product['purchased_price'] ?? '0') ?? 0;
+  int totalEstimatedSellingPrice = int.tryParse(product['estimated_selling_price'] ?? '0') ?? 0;
+  int totalSellingPrice = int.tryParse(product['selling_price'] ?? '0') ?? 0;
+
+  return Card(
+    margin: EdgeInsets.all(8.0),
+    elevation: 4.0,
+    child: ListTile(
+      title: Text(product['product']['name'] ?? ''),
+      subtitle: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('Internal Memory: ${product['product']['internal_memory'] ?? ''}'),
+          Text('Color: ${product['product']['color'] ?? ''}'),
+          Text('Battery: ${product['product']['battery'] ?? ''}'),
+          Text('Screen Size: ${product['product']['screen_size'] ?? ''}'),
+          Text('Toplam Harcanan Para: $totalPurchasedPrice'),
+          Text('Beklenen Satış Geliri: $totalEstimatedSellingPrice'),
+          Text('Gerçekleşen Satış Geliri: $totalSellingPrice'),
+          Text('Accessories: ${_getDisplayAccessories(product['accessories'])}'),
+        ],
       ),
-    );
-  }
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          IconButton(
+            icon: Icon(Icons.info),
+            onPressed: () {
+              _showProductDetail(product);
+            },
+          ),
+          IconButton(
+            icon: Icon(Icons.edit),
+            onPressed: () {
+              _editProduct(product);
+            },
+          ),
+          IconButton(
+            icon: Icon(Icons.delete),
+            onPressed: () {
+              _confirmDeleteProduct(product['id']);
+            },
+          ),
+        ],
+      ),
+    ),
+  );
+}
 
   void _editProduct(Map<String, dynamic> product) {
     Navigator.push(
@@ -275,5 +290,52 @@ void _confirmDeleteProduct(int productId) {
     } else {
       return '';
     }
+  }
+}
+class TotalEarningsScreen extends StatelessWidget {
+  final List<Map<String, dynamic>> products;
+
+  TotalEarningsScreen({required this.products});
+
+  @override
+  Widget build(BuildContext context) {
+    // Toplam harcanan para, beklenen satış geliri ve gerçekleşen satış geliri değerlerini hesapla
+    int totalPurchasedPrice = 0;
+    int totalEstimatedSellingPrice = 0;
+    int totalSellingPrice = 0;
+
+    for (var product in products) {
+      totalPurchasedPrice += int.tryParse(product['purchased_price'] ?? '0') ?? 0;
+      totalEstimatedSellingPrice += int.tryParse(product['estimated_selling_price'] ?? '0') ?? 0;
+      totalSellingPrice += int.tryParse(product['selling_price'] ?? '0') ?? 0;
+    }
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Text('Total Earnings'),
+      ),
+      body: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Total Purchased Price: $totalPurchasedPrice',
+              style: TextStyle(fontSize: 18.0),
+            ),
+            SizedBox(height: 16.0),
+            Text(
+              'Total Estimated Selling Price: $totalEstimatedSellingPrice',
+              style: TextStyle(fontSize: 18.0),
+            ),
+            SizedBox(height: 16.0),
+            Text(
+              'Total Selling Price: $totalSellingPrice',
+              style: TextStyle(fontSize: 18.0),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }

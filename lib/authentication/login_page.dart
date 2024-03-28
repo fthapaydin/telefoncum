@@ -1,3 +1,4 @@
+
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -16,6 +17,7 @@ class _LoginScreenState extends State<LoginScreen> {
   final TextEditingController usernameController = TextEditingController();
   final TextEditingController passwordController = TextEditingController();
   bool isPasswordVisible = false;
+  bool rememberMe = false; // Added
   String errorMessage = '';
   String currentUser = '';
 
@@ -24,7 +26,7 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   void initState() {
     super.initState();
-  //  _checkLoggedIn();
+    _checkLoggedIn();
   }
 
   Future<void> _checkLoggedIn() async {
@@ -168,6 +170,19 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                     ),
                     SizedBox(height: 16.0),
+                    Row(
+                      children: [
+                        Checkbox(
+                          value: rememberMe,
+                          onChanged: (value) {
+                            setState(() {
+                              rememberMe = value ?? false;
+                            });
+                          },
+                        ),
+                        Text('Remember Me'), // Text for Remember Me
+                      ],
+                    ),
                     ElevatedButton(
                       onPressed: _login,
                       child: Text('login'.tr),
