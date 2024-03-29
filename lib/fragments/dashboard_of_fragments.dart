@@ -4,17 +4,22 @@ import 'package:telefoncum/fragments/products_fragment.dart';
 import 'package:telefoncum/fragments/profile_fragment.dart';
 import 'package:telefoncum/screens/add_product.dart';
 
-
 class DashboardOfFragments extends StatefulWidget {
   final String token;
   final String currentUser;
   final String apiUrl;
+  final String email;
+  final String telephone;
+  final String username;
 
-  DashboardOfFragments({
-    required this.token,
-    required this.currentUser,
-    required this.apiUrl,
-  });
+  DashboardOfFragments(
+      {required this.token,
+      required this.currentUser,
+      required this.apiUrl,
+      required this.email,
+      required this.telephone,
+      required this.username,
+});
 
   @override
   _DashboardOfFragmentsState createState() => _DashboardOfFragmentsState();
@@ -23,7 +28,6 @@ class DashboardOfFragments extends StatefulWidget {
 class _DashboardOfFragmentsState extends State<DashboardOfFragments> {
   int _selectedIndex = 0;
   late List<Widget> _fragments;
-
   @override
   void initState() {
     super.initState();
@@ -36,7 +40,12 @@ class _DashboardOfFragmentsState extends State<DashboardOfFragments> {
         token: widget.token,
         apiUrl: widget.apiUrl,
       ),
-      ProfileFragment(),
+      ProfileFragment(
+        currentUser: widget.currentUser,
+        email: widget.email,
+        telephone: widget.telephone,
+        username: widget.username,
+      ),
     ];
   }
 
@@ -55,7 +64,6 @@ class _DashboardOfFragmentsState extends State<DashboardOfFragments> {
             label: 'products'.tr,
             backgroundColor: Colors.red,
           ),
-
           BottomNavigationBarItem(
             icon: Icon(Icons.add, size: 30, color: Colors.white),
             label: 'add_new_product'.tr,

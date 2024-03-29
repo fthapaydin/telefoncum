@@ -1,4 +1,3 @@
-
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -20,6 +19,9 @@ class _LoginScreenState extends State<LoginScreen> {
   bool rememberMe = false; // Added
   String errorMessage = '';
   String currentUser = '';
+  String telephone = '';
+  String email = '';
+  String username = '';
 
   final String apiUrl = "https://alikvkli.dev/api";
 
@@ -45,6 +47,9 @@ class _LoginScreenState extends State<LoginScreen> {
             token: token,
             apiUrl: apiUrl,
             currentUser: currentUser,
+            email: email,
+            telephone: telephone,
+            username: username,
           ),
         ),
       );
@@ -68,6 +73,9 @@ class _LoginScreenState extends State<LoginScreen> {
         final String token = responseData['token'];
         String name = responseData['user']['name'];
         String surname = responseData['user']['surname'];
+        String email = responseData['user']['email'];
+        String telephone = responseData['user']['telephone'];
+        String username = responseData['user']['username'];
         String currentUser = '$name $surname';
 
         SharedPreferences prefs = await SharedPreferences.getInstance();
@@ -75,6 +83,10 @@ class _LoginScreenState extends State<LoginScreen> {
         prefs.setString('password', passwordController.text);
         prefs.setString('token', token);
         prefs.setString('currentUser', currentUser);
+        prefs.setString('telephone', telephone);
+        prefs.setString('name', name);
+        prefs.setString('surname', surname);
+        prefs.setString('name', name);
 
         setState(() {
           errorMessage = '';
@@ -87,6 +99,9 @@ class _LoginScreenState extends State<LoginScreen> {
               token: token,
               apiUrl: apiUrl,
               currentUser: currentUser,
+              email: email,
+              telephone: telephone,
+              username: username,
             ),
           ),
         );
@@ -95,9 +110,7 @@ class _LoginScreenState extends State<LoginScreen> {
           errorMessage = 'invalid_email_or_password'.tr;
         });
       }
-    } catch (e) {
-     
-    }
+    } catch (e) {}
   }
 
   @override

@@ -299,7 +299,6 @@ class TotalEarningsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Toplam harcanan para, beklenen satış geliri ve gerçekleşen satış geliri değerlerini hesapla
     int totalPurchasedPrice = 0;
     int totalEstimatedSellingPrice = 0;
     int totalSellingPrice = 0;

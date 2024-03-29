@@ -106,7 +106,7 @@ class _NewProductFragmentState extends State<NewProductFragment> {
                   estimatedSellingPriceController, 'Tahmini Satış Fiyatı'),
               _buildTextField(accessoriesController, 'Aksesuarlar'),
               _buildTextField(sellingPriceController, 'Satış Fiyatı'),
-              _buildDateField(),
+            _buildTextField(dateOfPurchaseController, 'Alım Tarihi'),
               _buildWarrantyCheckbox('Garanti Süresi Var mı?'),
               _buildCheckboxField(isBoxController, 'Kutulu mu?'),
               _buildCheckboxField(isSelledController, 'Satıldı mı?'),
@@ -169,7 +169,7 @@ class _NewProductFragmentState extends State<NewProductFragment> {
   }
 
   Widget _buildWarrantyCheckbox(String labelText) {
-    bool hasWarranty = warrantyController.text == "Var";
+    bool hasWarranty = warrantyController.text == "var";
 
     return CheckboxListTile(
       title: Text(labelText),
@@ -177,7 +177,7 @@ class _NewProductFragmentState extends State<NewProductFragment> {
       onChanged: (bool? value) {
         setState(() {
           hasWarranty = value!;
-          warrantyController.text = hasWarranty ? "Var" : "Yok";
+          warrantyController.text = hasWarranty ? "var" : "yok";
         });
       },
     );
@@ -298,14 +298,14 @@ class _NewProductFragmentState extends State<NewProductFragment> {
 
   try {
     // Parse input data
-    int purchasedPrice = int.parse(purchasedPriceController.text);
-    int estimatedSellingPrice = int.parse(estimatedSellingPriceController.text);
-    int sellingPrice = int.parse(sellingPriceController.text);
+    String purchasedPrice = purchasedPriceController.text;
+    String estimatedSellingPrice = estimatedSellingPriceController.text;
+    String sellingPrice = sellingPriceController.text;
     String warranty = warrantyController.text;
-    int isBox = int.parse(isBoxController.text);
-    int isLocal = int.parse(isLocalController.text);
-    int isSecondHand = int.parse(isSecondHandController.text);
-    int isSelled = int.parse(isSelledController.text);
+    String isBox = isBoxController.text;
+    String isLocal = isLocalController.text;
+    String isSecondHand = isSecondHandController.text;
+    String isSelled = isSelledController.text;
 
     final response = await http.post(
       url,
