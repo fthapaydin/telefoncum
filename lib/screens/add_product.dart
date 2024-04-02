@@ -1,4 +1,3 @@
-
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -46,101 +45,103 @@ class _NewProductFragmentState extends State<NewProductFragment> {
     _fetchBrands();
   }
 
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      key: _scaffoldKey,
-      appBar: AppBar(
-        title: Text('Yeni Ürün Ekle Fragment'),
-      ),
-      body: SingleChildScrollView(
-        child: Padding(
-          padding: const EdgeInsets.all(16.0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              DropdownButtonFormField(
-                value: selectedBrand,
-                items: brands
-                    .map((brand) => DropdownMenuItem(
-                          value: brand,
-                          child: Text(brand['name'] ?? ''),
-                        ))
-                    .toList(),
-                onChanged: (value) async {
-                  setState(() {
-                    selectedBrand = value as Map<String, dynamic>?;
-                  });
+@override
+Widget build(BuildContext context) {
+  return Scaffold(
+    key: _scaffoldKey,
+    appBar: AppBar(
+      title: Text('Yeni Ürün Ekle Fragment'),
+    ),
+    body: SingleChildScrollView(
+      child: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            DropdownButtonFormField(
+              value: selectedBrand,
+              items: brands
+                  .map((brand) => DropdownMenuItem(
+                        value: brand,
+                        child: Text(brand['name'] ?? ''),
+                      ))
+                  .toList(),
+              onChanged: (value) async {
+                setState(() {
+                  selectedBrand = value as Map<String, dynamic>?;
+                  selectedDevice = null;
+                });
 
-                  await _fetchDevices(selectedBrand?['id']);
-                },
-                decoration: InputDecoration(
-                  labelText: 'Marka Seçimi',
-                  border: OutlineInputBorder(),
-                ),
+                await _fetchDevices(selectedBrand?['id']);
+              },
+              decoration: InputDecoration(
+                labelText: 'Marka Seçimi',
+                border: OutlineInputBorder(),
               ),
-              SizedBox(
-                height: 16,
+            ),
+            SizedBox(
+              height: 16,
+            ),
+            DropdownButtonFormField(
+              value: selectedDevice,
+              items: devices
+                  .map((device) => DropdownMenuItem(
+                        value: device,
+                        child: Text(device['name'] ?? ''),
+                      ))
+                  .toList(),
+              onChanged: (value) {
+                setState(() {
+                  selectedDevice = value as Map<String, dynamic>?;
+                });
+              },
+              decoration: InputDecoration(
+                labelText: 'Cihaz Seçiniz',
+                border: OutlineInputBorder(),
               ),
-              DropdownButtonFormField(
-                value: selectedDevice,
-                items: devices
-                    .map((device) => DropdownMenuItem(
-                          value: device,
-                          child: Text(device['name'] ?? ''),
-                        ))
-                    .toList(),
-                onChanged: (value) {
-                  setState(() {
-                    selectedDevice = value as Map<String, dynamic>?;
-                  });
-                },
-                decoration: InputDecoration(
-                  labelText: 'Cihaz Seçiniz',
-                  border: OutlineInputBorder(),
-                ),
-              ),
-              _buildTextField(descriptionsController, 'Açıklama'),
-              _buildTextField(purchasedPriceController, 'Alım Fiyatı'),
-              _buildTextField(
-                  estimatedSellingPriceController, 'Tahmini Satış Fiyatı'),
-              _buildTextField(accessoriesController, 'Aksesuarlar'),
-              _buildTextField(sellingPriceController, 'Satış Fiyatı'),
-            _buildTextField(dateOfPurchaseController, 'Alım Tarihi'),
-              _buildWarrantyCheckbox('Garanti Süresi Var mı?'),
-              _buildCheckboxField(isBoxController, 'Kutulu mu?'),
-              _buildCheckboxField(isSelledController, 'Satıldı mı?'),
-              SizedBox(height: 16.0),
-              CheckboxListTile(
-                title: Text('Türkiye Cihazı'),
-                value: isLocalController.text == "1",
-                onChanged: (bool? value) {
-                  setState(() {
-                    isLocalController.text = value == true ? "1" : "0";
-                  });
-                },
-              ),
-              CheckboxListTile(
-                title: Text('Sıfır'),
-                value: isSecondHandController.text == "1",
-                onChanged: (bool? value) {
-                  setState(() {
-                    isSecondHandController.text = value == true ? "1" : "0";
-                  });
-                },
-              ),
-              ElevatedButton(
-                onPressed: () {
-                  _createNewProduct();
-                },
-                child: Text('Create Product'),
-              ),
-            ],
-          ),
+            ),
+            _buildTextField(descriptionsController, 'Açıklama'),
+            _buildTextField(purchasedPriceController, 'Alım Fiyatı'),
+            _buildTextField(
+                estimatedSellingPriceController, 'Tahmini Satış Fiyatı'),
+            _buildTextField(accessoriesController, 'Aksesuarlar'),
+            _buildTextField(sellingPriceController, 'Satış Fiyatı'),
+            _buildDateField(),
+            _buildWarrantyCheckbox('Garanti Süresi Var mı?'),
+            _buildCheckboxField(isBoxController, 'Kutulu mu?'),
+            _buildCheckboxField(isSelledController, 'Satıldı mı?'),
+            SizedBox(height: 16.0),
+            CheckboxListTile(
+              title: Text('Türkiye Cihazı'),
+              value: isLocalController.text == "1",
+              onChanged: (bool? value) {
+                setState(() {
+                  isLocalController.text = value == true ? "1" : "0";
+                });
+              },
+            ),
+            CheckboxListTile(
+              title: Text('Sıfır'),
+              value: isSecondHandController.text == "1",
+              onChanged: (bool? value) {
+                setState(() {
+                  isSecondHandController.text = value == true ? "1" : "0";
+                });
+              },
+            ),
+          ],
         ),
       ),
-    );
-  }
+    ),
+    floatingActionButton : FloatingActionButton(
+        onPressed: () {
+          _createNewProduct();
+        },
+        child: Icon(Icons.add),
+      ),
+    
+  );
+}
 
   Widget _buildTextField(TextEditingController controller, String labelText) {
     return Padding(
@@ -234,9 +235,7 @@ class _NewProductFragmentState extends State<NewProductFragment> {
     } catch (error) {}
   }
 
-  Widget _buildDateField
-
-() {
+  Widget _buildDateField() {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8.0),
       child: InkWell(
@@ -291,9 +290,7 @@ class _NewProductFragmentState extends State<NewProductFragment> {
       }
     }
   }
-
- 
- Future<void> _createNewProduct() async {
+Future<void> _createNewProduct() async {
   final url = Uri.parse('${widget.apiUrl}/product');
 
   try {
@@ -306,6 +303,11 @@ class _NewProductFragmentState extends State<NewProductFragment> {
     String isLocal = isLocalController.text;
     String isSecondHand = isSecondHandController.text;
     String isSelled = isSelledController.text;
+
+    // Set isSelled to false if it's empty
+    if (isSelled.isEmpty) {
+      isSelled = "0";
+    }
 
     final response = await http.post(
       url,
@@ -326,13 +328,14 @@ class _NewProductFragmentState extends State<NewProductFragment> {
         'accessories': accessoriesController.text,
         'warranty': warranty,
         'selling_price': sellingPrice,
-        'date_of_purchase': dateOfPurchaseController.text, // Tarihi metin olarak gönder
+        'date_of_purchase':
+            dateOfPurchaseController.text, // Tarihi metin olarak gönder
         'is_box': isBox,
       }),
     );
 
     if (response.statusCode == 200) {
-      Navigator.pop(context, 'deviceAdded');
+      Navigator.pop(context);
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -342,14 +345,12 @@ class _NewProductFragmentState extends State<NewProductFragment> {
         ),
       );
     } else {
-      // Request failed
-      print('Request failed with status: ${response.statusCode}');
-      print('Response body: ${response.body}');
+     
     }
   } catch (e) {
-    // Handle FormatException
-    print('Error parsing input data: $e');
+   
   }
 }
+
 
 }

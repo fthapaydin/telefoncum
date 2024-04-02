@@ -1,17 +1,32 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
-class ProfileFragment extends StatelessWidget {
-  final String currentUser;
-  final String email;
-  final String telephone;
-  final String username;
+class ProfileFragment extends StatefulWidget {
+  @override
+  _ProfileFragmentState createState() => _ProfileFragmentState();
+}
 
-  ProfileFragment({
-    required this.currentUser,
-    required this.email,
-    required this.telephone,
-    required this.username,
-  });
+class _ProfileFragmentState extends State<ProfileFragment> {
+  String currentUser = '';
+  String email = '';
+  String telephone = '';
+  String username = '';
+
+  @override
+  void initState() {
+    super.initState();
+    _getUserInfo();
+  }
+
+  Future<void> _getUserInfo() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    setState(() {
+      currentUser = prefs.getString('currentUser') ?? '';
+      email = prefs.getString('email') ?? '';
+      telephone = prefs.getString('telephone') ?? '';
+      username = prefs.getString('username') ?? '';
+    });
+  }
 
   @override
   Widget build(BuildContext context) {

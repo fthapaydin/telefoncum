@@ -12,14 +12,14 @@ class DashboardOfFragments extends StatefulWidget {
   final String telephone;
   final String username;
 
-  DashboardOfFragments(
-      {required this.token,
-      required this.currentUser,
-      required this.apiUrl,
-      required this.email,
-      required this.telephone,
-      required this.username,
-});
+  DashboardOfFragments({
+    required this.token,
+    required this.currentUser,
+    required this.apiUrl,
+    required this.email,
+    required this.telephone,
+    required this.username,
+  });
 
   @override
   _DashboardOfFragmentsState createState() => _DashboardOfFragmentsState();
@@ -40,12 +40,7 @@ class _DashboardOfFragmentsState extends State<DashboardOfFragments> {
         token: widget.token,
         apiUrl: widget.apiUrl,
       ),
-      ProfileFragment(
-        currentUser: widget.currentUser,
-        email: widget.email,
-        telephone: widget.telephone,
-        username: widget.username,
-      ),
+      ProfileFragment(),
     ];
   }
 
@@ -65,7 +60,10 @@ class _DashboardOfFragmentsState extends State<DashboardOfFragments> {
             backgroundColor: Colors.red,
           ),
           BottomNavigationBarItem(
-            icon: Icon(Icons.add, size: 30, color: Colors.white),
+            icon: Icon(
+              Icons.add,
+              size: 30,
+            ),
             label: 'add_new_product'.tr,
             backgroundColor: Colors.red,
           ),
