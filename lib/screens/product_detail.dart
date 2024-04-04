@@ -9,7 +9,7 @@ class ProductDetailScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text('Product Detail'),
+        title: Text('Ürün Detayıı'),
       ),
       body: SingleChildScrollView(
         scrollDirection: Axis.vertical,
@@ -22,45 +22,40 @@ class ProductDetailScreen extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  buildDataRow('ID', product['id'] ?? ''),
+               
+                  buildDataRow('Ürün Adı', product['product']['name'] ?? ''),
                   buildDivider(),
-                  buildDataRow('Name', product['product']['name'] ?? ''),
+                  buildDataRow('Marka', product['product']['brand'] ?? ''),
                   buildDivider(),
-                  buildDataRow('Brand', product['product']['brand'] ?? ''),
-                  buildDivider(),
-                  buildDataRow('OS', product['product']['os'] ?? ''),
-                  buildDivider(),
-                  buildDataRow('Processor', product['product']['processor'] ?? ''),
+                  buildDataRow('İşlemci', product['product']['os'] ?? ''),
                   buildDivider(),
                   buildDataRow(
-                      'Internal Memory', product['product']['internal_memory'] ?? ''),
+                      'Hafıza', product['product']['internal_memory'] ?? ''),
                   buildDivider(),
-                  buildDataRow('Color', product['product']['color'] ?? ''),
-                  buildDivider(),
-                  buildDataRow(
-                      'Front Camera', product['product']['front_camera'] ?? ''),
+                  buildDataRow('Renk', product['product']['color'] ?? ''),
                   buildDivider(),
                   buildDataRow(
-                      'Back Camera', product['product']['back_camera'] ?? ''),
-                  buildDivider(),
-                  buildDataRow('Battery', product['product']['battery'] ?? ''),
+                      'Ön Kamera', product['product']['front_camera'] ?? ''),
                   buildDivider(),
                   buildDataRow(
-                      'Screen Size', product['product']['screen_size'] ?? ''),
+                      'Arka Kamera', product['product']['back_camera'] ?? ''),
                   buildDivider(),
-                  buildDataRow('Warranty', product['warranty'] ?? ''),
+                  buildDataRow('Batarya Özelliği', product['product']['battery'] ?? ''),
                   buildDivider(),
-                  buildDataRow('Purchased Price', product['purchased_price'] ?? ''),
+                  buildDataRow(
+                      'Ekran Boyutu', product['product']['screen_size'] ?? ''),
                   buildDivider(),
-                  buildDataRow('Selling Price', product['selling_price'] ?? ''),
+                  buildDataRow('Garanti', product['warranty'] ?? ''),
                   buildDivider(),
-                  buildDataRow('Estimated Selling Price',
+                  buildDataRow('Alım Fiyatı', product['purchased_price'] ?? ''),
+                  buildDivider(),
+                  buildDataRow('Beklenen Satış Fiyatı',
                       product['estimated_selling_price'] ?? ''),
                   buildDivider(),
-                  buildDataRow('Accessories',
+                  buildDataRow('Aksesuar',
                       _getDisplayAccessories(product['accessories'])),
                   buildDivider(),
-                  buildDataRow('Date of Purchase', product['date_of_purchase'] ?? ''),
+                  buildDataRow('Alım Tarihi', product['date_of_purchase'] ?? ''),
                 ],
               ),
             ),

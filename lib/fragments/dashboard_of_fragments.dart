@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
 import 'package:telefoncum/fragments/products_fragment.dart';
 import 'package:telefoncum/fragments/profile_fragment.dart';
-import 'package:telefoncum/screens/add_product.dart';
+import 'package:telefoncum/fragments/sold_devices.dart';
 
 class DashboardOfFragments extends StatefulWidget {
   final String token;
@@ -36,11 +35,11 @@ class _DashboardOfFragmentsState extends State<DashboardOfFragments> {
         token: widget.token,
         apiUrl: widget.apiUrl,
       ),
-      NewProductFragment(
+      SoldDevices(),
+      ProfileFragment(
         token: widget.token,
         apiUrl: widget.apiUrl,
       ),
-      ProfileFragment(),
     ];
   }
 
@@ -56,20 +55,20 @@ class _DashboardOfFragmentsState extends State<DashboardOfFragments> {
         items: [
           BottomNavigationBarItem(
             icon: Icon(Icons.inventory, size: 30),
-            label: 'products'.tr,
+            label: 'Ürünler',
             backgroundColor: Colors.red,
           ),
           BottomNavigationBarItem(
             icon: Icon(
-              Icons.add,
+              Icons.phone,
               size: 30,
             ),
-            label: 'add_new_product'.tr,
+            label: 'Satılan Cihazlar',
             backgroundColor: Colors.red,
           ),
           BottomNavigationBarItem(
             icon: Icon(Icons.person, size: 30),
-            label: 'profil'.tr,
+            label: 'Profil',
             backgroundColor: Colors.red,
           ),
         ],

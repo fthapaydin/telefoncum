@@ -2,7 +2,6 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
-import 'package:get/get.dart';
 
 
 class ProductEditScreen extends StatefulWidget {
@@ -52,7 +51,7 @@ class _ProductEditScreenState extends State<ProductEditScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text('edit_product'.tr),
+        title: Text('Ürün Düzenleme'),
       ),
       body: SingleChildScrollView(
         child: Padding(
@@ -60,18 +59,16 @@ class _ProductEditScreenState extends State<ProductEditScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              buildDetailRow('Name', nameController),
-              buildDetailRow('Internal Memory', internalMemoryController),
-              buildDetailRow('Color', colorController),
-              buildDetailRow('Battery', batteryController),
-              buildDetailRow('Screen Size', screenSizeController),
-              buildDetailRow('Purchased Price', purchasedPriceController),
-              buildDetailRow('Estimated Selling Price', estimatedSellingPriceController),
-              buildDetailRow('Warranty', warrantyController),
-              buildDetailRow('Selling Price', sellingPriceController),
-              buildDetailRow('Date of Purchase', dateOfPurchaseController),
-              buildDetailRow('Accessories', accessoriesController),
-              buildDetailRow('Descriptions', descriptionsController),
+              buildDetailRow('Ürün Adı', nameController),
+              buildDetailRow('Aksesuarlar', accessoriesController),
+              buildDetailRow('Açıklamalar', descriptionsController),
+               buildDetailRow('Alım Fiyatı', purchasedPriceController),
+              buildDetailRow('Tahmini Satış Fiyatı', estimatedSellingPriceController),
+              buildDetailRow('Dahili Hafıza', internalMemoryController),
+              buildDetailRow('Renk', colorController),
+              buildDetailRow('Batarya', batteryController),
+              buildDetailRow('Ekran Boyutu', screenSizeController),
+              buildDetailRow('Garanti Durumu', warrantyController),
 
               SizedBox(height: 16.0),
 
@@ -79,7 +76,7 @@ class _ProductEditScreenState extends State<ProductEditScreen> {
                 onPressed: () {
                   _editProduct();
                 },
-                child: Text('Edit Product'),
+                child: Text('Ürün Düzenle'),
               ),
             ],
           ),
@@ -130,7 +127,7 @@ class _ProductEditScreenState extends State<ProductEditScreen> {
 
     try {
       final response = await http.put(
-        Uri.parse('http://127.0.0.1:8000'),
+        Uri.parse('https://alikvkli.dev/api/product'),
         headers: {
            'Authorization': 'Bearer ${widget.token}',
           'Accept': 'application/json',

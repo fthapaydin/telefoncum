@@ -1,25 +1,24 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
 import 'package:http/http.dart' as http;
+import 'package:telefoncum/screens/add_product.dart';
 import 'package:telefoncum/screens/edit_product.dart';
 import 'package:telefoncum/screens/product_detail.dart';
+import 'package:telefoncum/screens/totalEarning_screen.dart';
 
 class ProductsFragment extends StatefulWidget {
   final String token;
   final String apiUrl;
 
-
-  ProductsFragment({required this.token,
-  required this.apiUrl});
+  ProductsFragment({required this.token, required this.apiUrl});
 
   @override
   _ProductsFragmentState createState() => _ProductsFragmentState();
 }
 
 class _ProductsFragmentState extends State<ProductsFragment> {
-  List<Map<String, dynamic>> products = [];
+  late List<Map<String, dynamic>> products;
   late List<Map<String, dynamic>> filteredProducts;
   late TextEditingController searchController;
 
@@ -28,8 +27,11 @@ class _ProductsFragmentState extends State<ProductsFragment> {
     super.initState();
     searchController = TextEditingController();
     filteredProducts = [];
+    products = []; // Initialize products list here
     _fetchProducts();
   }
+
+  List<Map<String, dynamic>> get productsList => products;
 
   void _showProductDetail(Map<String, dynamic> product) {
     Navigator.push(
@@ -40,7 +42,7 @@ class _ProductsFragmentState extends State<ProductsFragment> {
     );
   }
 
-    Future<void> _deleteProduct(int productId) async {
+  Future<void> _deleteProduct(int productId) async {
     final url = Uri.parse('${widget.apiUrl}/api/product');
 
     try {
@@ -54,46 +56,44 @@ class _ProductsFragmentState extends State<ProductsFragment> {
       );
 
       if (response.statusCode == 200) {
-
         await _fetchProducts();
 
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('deleted_success'.tr),
+            content: Text('Ürün Başarıyla Silindi'),
           ),
         );
-      } else {
-      }
-    } catch (error) {
-    }
+      } else {}
+    } catch (error) {}
   }
-void _confirmDeleteProduct(int productId) {
+
+  void _confirmDeleteProduct(int productId) {
     showDialog(
       context: context,
       builder: (BuildContext context) {
         return AlertDialog(
-          title: Text('confirm'.tr),
-          content: Text('delete_question'.tr),
+          title: Text('Onayla'),
+          content: Text('Silmek İstediğinizden emin misiniz?'),
           actions: <Widget>[
             TextButton(
               onPressed: () {
                 Navigator.of(context).pop();
               },
-              child: Text('cancel'.tr),
+              child: Text('İptaş'),
             ),
             TextButton(
               onPressed: () {
                 _deleteProduct(productId);
                 Navigator.of(context).pop();
               },
-              child: Text('delete'.tr),
+              child: Text('Onayla'),
             ),
           ],
         );
       },
     );
   }
-  
+
   Future<void> _fetchProducts() async {
     final url = Uri.parse('${widget.apiUrl}/product');
     try {
@@ -117,17 +117,15 @@ void _confirmDeleteProduct(int productId) {
             filteredProducts = List<Map<String, dynamic>>.from(products);
           });
         }
-      } else {
-      }
-    } catch (error) {
-    }
+      } else {}
+    } catch (error) {}
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text('products'.tr),
+        title: Text('Ürünlerim'),
       ),
       body: Column(
         children: [
@@ -137,7 +135,7 @@ void _confirmDeleteProduct(int productId) {
               controller: searchController,
               onChanged: _filterProducts,
               decoration: InputDecoration(
-                labelText: 'search'.tr,
+                labelText: 'Arama',
                 border: OutlineInputBorder(),
               ),
             ),
@@ -152,26 +150,15 @@ void _confirmDeleteProduct(int productId) {
           ),
         ],
       ),
-     floatingActionButton: FloatingActionButton(
-  onPressed: () {
-    Navigator.push(
-      context,
-      MaterialPageRoute(builder: (context) => TotalEarningsScreen(products: products)),
-    );
-  },
-  child: Icon(Icons.attach_money),
-),
-
-
-      /*
       floatingActionButton: FloatingActionButton(
         onPressed: () {
           Navigator.push(
             context,
-            MaterialPageRoute(builder: (context) => NewProductFragment(
-              token: widget.token,
-              apiUrl: widget.apiUrl,
-            )),
+            MaterialPageRoute(
+                builder: (context) => NewProductFragment(
+                      token: widget.token,
+                      apiUrl: widget.apiUrl,
+                    )),
           ).then((newProduct) {
             if (newProduct != null) {
               _updateProductList(newProduct);
@@ -180,61 +167,55 @@ void _confirmDeleteProduct(int productId) {
         },
         child: Icon(Icons.add),
       ),
-      */
     );
   }
 
+  Widget buildProductCard(Map<String, dynamic> product) {
+    int totalPurchasedPrice =
+        int.tryParse(product['purchased_price'] ?? '0') ?? 0;
+    int totalEstimatedSellingPrice =
+        int.tryParse(product['estimated_selling_price'] ?? '0') ?? 0;
+    int totalSellingPrice = int.tryParse(product['selling_price'] ?? '0') ?? 0;
 
-Widget buildProductCard(Map<String, dynamic> product) {
-  // Toplam harcanan para, beklenen satış geliri ve gerçekleşen satış geliri hesaplamaları
-  int totalPurchasedPrice = int.tryParse(product['purchased_price'] ?? '0') ?? 0;
-  int totalEstimatedSellingPrice = int.tryParse(product['estimated_selling_price'] ?? '0') ?? 0;
-  int totalSellingPrice = int.tryParse(product['selling_price'] ?? '0') ?? 0;
-
-  return Card(
-    margin: EdgeInsets.all(8.0),
-    elevation: 4.0,
-    child: ListTile(
-      title: Text(product['product']['name'] ?? ''),
-      subtitle: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text('Internal Memory: ${product['product']['internal_memory'] ?? ''}'),
-          Text('Color: ${product['product']['color'] ?? ''}'),
-          Text('Battery: ${product['product']['battery'] ?? ''}'),
-          Text('Screen Size: ${product['product']['screen_size'] ?? ''}'),
-          Text('Toplam Harcanan Para: $totalPurchasedPrice'),
-          Text('Beklenen Satış Geliri: $totalEstimatedSellingPrice'),
-          Text('Gerçekleşen Satış Geliri: $totalSellingPrice'),
-          Text('Accessories: ${_getDisplayAccessories(product['accessories'])}'),
-        ],
+    return Card(
+      margin: EdgeInsets.all(8.0),
+      elevation: 4.0,
+      child: ListTile(
+        title: Text(product['product']['name'] ?? ''),
+        subtitle: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Toplam Harcanan Para: $totalPurchasedPrice'),
+            Text('Beklenen Satış Geliri: $totalEstimatedSellingPrice'),
+            Text('Gerçekleşen Satış Geliri: $totalSellingPrice'),
+          ],
+        ),
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            IconButton(
+              icon: Icon(Icons.info),
+              onPressed: () {
+                _showProductDetail(product);
+              },
+            ),
+            IconButton(
+              icon: Icon(Icons.edit),
+              onPressed: () {
+                _editProduct(product);
+              },
+            ),
+            IconButton(
+              icon: Icon(Icons.delete),
+              onPressed: () {
+                _confirmDeleteProduct(product['id']);
+              },
+            ),
+          ],
+        ),
       ),
-      trailing: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          IconButton(
-            icon: Icon(Icons.info),
-            onPressed: () {
-              _showProductDetail(product);
-            },
-          ),
-          IconButton(
-            icon: Icon(Icons.edit),
-            onPressed: () {
-              _editProduct(product);
-            },
-          ),
-          IconButton(
-            icon: Icon(Icons.delete),
-            onPressed: () {
-              _confirmDeleteProduct(product['id']);
-            },
-          ),
-        ],
-      ),
-    ),
-  );
-}
+    );
+  }
 
   void _editProduct(Map<String, dynamic> product) {
     Navigator.push(
@@ -280,61 +261,5 @@ Widget buildProductCard(Map<String, dynamic> product) {
         });
       }).toList();
     });
-  }
-
-  String _getDisplayAccessories(dynamic accessories) {
-    if (accessories is List) {
-      return accessories.join(', ');
-    } else if (accessories is String) {
-      return accessories;
-    } else {
-      return '';
-    }
-  }
-}
-class TotalEarningsScreen extends StatelessWidget {
-  final List<Map<String, dynamic>> products;
-
-  TotalEarningsScreen({required this.products});
-
-  @override
-  Widget build(BuildContext context) {
-    int totalPurchasedPrice = 0;
-    int totalEstimatedSellingPrice = 0;
-    int totalSellingPrice = 0;
-
-    for (var product in products) {
-      totalPurchasedPrice += int.tryParse(product['purchased_price'] ?? '0') ?? 0;
-      totalEstimatedSellingPrice += int.tryParse(product['estimated_selling_price'] ?? '0') ?? 0;
-      totalSellingPrice += int.tryParse(product['selling_price'] ?? '0') ?? 0;
-    }
-
-    return Scaffold(
-      appBar: AppBar(
-        title: Text('Total Earnings'),
-      ),
-      body: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Total Purchased Price: $totalPurchasedPrice',
-              style: TextStyle(fontSize: 18.0),
-            ),
-            SizedBox(height: 16.0),
-            Text(
-              'Total Estimated Selling Price: $totalEstimatedSellingPrice',
-              style: TextStyle(fontSize: 18.0),
-            ),
-            SizedBox(height: 16.0),
-            Text(
-              'Total Selling Price: $totalSellingPrice',
-              style: TextStyle(fontSize: 18.0),
-            ),
-          ],
-        ),
-      ),
-    );
   }
 }
