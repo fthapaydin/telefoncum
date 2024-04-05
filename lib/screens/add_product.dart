@@ -1,18 +1,13 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:http/http.dart' as http;
 import 'package:intl/intl.dart';
+import 'package:telefoncum/config.dart';
+import 'package:telefoncum/controllers/auth.dart';
 
 class NewProductFragment extends StatefulWidget {
-  final String token;
-  final String apiUrl;
-
-  NewProductFragment({
-    required this.token,
-    required this.apiUrl,
-  });
-
   @override
   _NewProductFragmentState createState() => _NewProductFragmentState();
 }
@@ -24,12 +19,10 @@ class _NewProductFragmentState extends State<NewProductFragment> {
       TextEditingController();
   TextEditingController accessoriesController = TextEditingController();
   TextEditingController warrantyController = TextEditingController();
-  TextEditingController sellingPriceController = TextEditingController();
   TextEditingController dateOfPurchaseController = TextEditingController();
   TextEditingController isLocalController = TextEditingController();
   TextEditingController isBoxController = TextEditingController();
   TextEditingController isSecondHandController = TextEditingController();
-  TextEditingController isSelledController = TextEditingController();
 
   List<Map<String, dynamic>> brands = [];
   List<Map<String, dynamic>> devices = [];
@@ -38,6 +31,8 @@ class _NewProductFragmentState extends State<NewProductFragment> {
   DateTime? selectedDate;
 
   GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey();
+
+  final authController = Get.put(AuthController());
 
   @override
   void initState() {
@@ -105,11 +100,9 @@ class _NewProductFragmentState extends State<NewProductFragment> {
               _buildTextField(
                   estimatedSellingPriceController, 'Tahmini Satış Fiyatı'),
               _buildTextField(accessoriesController, 'Aksesuarlar'),
-             _buildTextField(sellingPriceController, 'Satış Fiyatı'),
               _buildDateField(),
               _buildWarrantyCheckbox('Garanti Süresi Var mı?'),
               _buildCheckboxField(isBoxController, 'Kutulu mu?'),
-              _buildCheckboxField(isSelledController, 'Satıldı mı?'),
               SizedBox(height: 16.0),
               CheckboxListTile(
                 title: Text('Türkiye Cihazı'),
@@ -184,13 +177,13 @@ class _NewProductFragmentState extends State<NewProductFragment> {
   }
 
   Future<void> _fetchBrands() async {
-    final url = Uri.parse('${widget.apiUrl}/config/brands');
+    final url = Uri.parse('${ConfigConstant.baseUrl}/config/brands');
 
     try {
       final response = await http.get(
         url,
         headers: {
-          'Authorization': 'Bearer ${widget.token}',
+          'Authorization': 'Bearer ${authController.token}',
           'Accept': 'application/json',
           'Content-type': 'application/json',
         },
@@ -209,13 +202,13 @@ class _NewProductFragmentState extends State<NewProductFragment> {
   Future<void> _fetchDevices(int? brandId) async {
     if (brandId == null) return;
 
-    final url = Uri.parse('${widget.apiUrl}/config/device?brand_id=$brandId');
+    final url = Uri.parse('${ConfigConstant.baseUrl}/config/device?brand_id=$brandId');
 
     try {
       final response = await http.get(
         url,
         headers: {
-          'Authorization': 'Bearer ${widget.token}',
+          'Authorization': 'Bearer ${authController.token}',
           'Accept': 'application/json',
           'Content-type': 'application/json',
         },
@@ -291,22 +284,17 @@ class _NewProductFragmentState extends State<NewProductFragment> {
   }
 
   Future<void> _createNewProduct() async {
-    final url = Uri.parse('${widget.apiUrl}/product');
+    final url = Uri.parse('${ConfigConstant.baseUrl}/product');
 
     try {
       String purchasedPrice = purchasedPriceController.text;
       String estimatedSellingPrice = estimatedSellingPriceController.text;
-       String sellingPrice = sellingPriceController.text;
       String warranty = warrantyController.text;
       String isBox = isBoxController.text;
       String isLocal = isLocalController.text;
       String isSecondHand = isSecondHandController.text;
-      String isSelled = isSelledController.text;
 
-      if (isSelled.isEmpty) {
-        isSelled = "0";
-      }
-       if (warranty.isEmpty) {
+      if (warranty.isEmpty) {
         warranty = "yok";
       }
       if (isLocal.isEmpty) {
@@ -322,7 +310,7 @@ class _NewProductFragmentState extends State<NewProductFragment> {
       final response = await http.post(
         url,
         headers: {
-          'Authorization': 'Bearer ${widget.token}',
+          'Authorization': 'Bearer ${authController.token}',
           'Accept': 'application/json',
           'Content-type': 'application/json',
         },
@@ -332,18 +320,16 @@ class _NewProductFragmentState extends State<NewProductFragment> {
           'descriptions': descriptionsController.text,
           'is_local': isLocal,
           'is_second_hand': isSecondHand,
-          'is_selled': isSelled,
           'purchased_price': purchasedPrice,
           'estimated_selling_price': estimatedSellingPrice,
           'accessories': accessoriesController.text,
           'warranty': warranty,
-          'selling_price': sellingPrice,
           'date_of_purchase': dateOfPurchaseController.text,
           'is_box': isBox,
         }),
       );
       if (response.statusCode == 200) {
-      Navigator.pop(context);
+        Navigator.pop(context);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             backgroundColor: Colors.green,

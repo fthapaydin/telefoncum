@@ -1,15 +1,17 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'package:hexcolor/hexcolor.dart';
 import 'package:http/http.dart' as http;
-
+import 'package:telefoncum/config.dart';
+import 'package:telefoncum/controllers/auth.dart';
+import 'package:telefoncum/models/product.dart';
 
 class ProductEditScreen extends StatefulWidget {
-  final Map<String, dynamic> product;
-  final String token;
-  final String apiUrl;
+  final Product product;
 
-  ProductEditScreen({required this.product, required this.token, required this.apiUrl});
+  ProductEditScreen({required this.product});
 
   @override
   _ProductEditScreenState createState() => _ProductEditScreenState();
@@ -18,7 +20,6 @@ class ProductEditScreen extends StatefulWidget {
 class _ProductEditScreenState extends State<ProductEditScreen> {
   late TextEditingController nameController;
   late TextEditingController internalMemoryController;
-  late TextEditingController colorController;
   late TextEditingController batteryController;
   late TextEditingController screenSizeController;
   late TextEditingController purchasedPriceController;
@@ -28,23 +29,32 @@ class _ProductEditScreenState extends State<ProductEditScreen> {
   late TextEditingController dateOfPurchaseController;
   late TextEditingController accessoriesController;
   late TextEditingController descriptionsController;
+  final authController = Get.put(AuthController());
 
   @override
   void initState() {
     super.initState();
 
-    nameController = TextEditingController(text: widget.product['product']['name']);
-    internalMemoryController = TextEditingController(text: widget.product['product']['internal_memory']);
-    colorController = TextEditingController(text: widget.product['product']['color']);
-    batteryController = TextEditingController(text: widget.product['product']['battery']);
-    screenSizeController = TextEditingController(text: widget.product['product']['screen_size']);
-    purchasedPriceController = TextEditingController(text: widget.product['purchased_price']);
-    estimatedSellingPriceController = TextEditingController(text: widget.product['estimated_selling_price']);
-    warrantyController = TextEditingController(text: widget.product['warranty']);
-    sellingPriceController = TextEditingController(text: widget.product['selling_price']);
-    dateOfPurchaseController = TextEditingController(text: widget.product['date_of_purchase']);
-    accessoriesController = TextEditingController(text: widget.product['accessories']);
-    descriptionsController = TextEditingController(text: widget.product['descriptions']);
+    nameController = TextEditingController(
+      text: widget.product.device.name,
+    );
+    internalMemoryController =
+        TextEditingController(text: widget.product.device.internalMemory);
+    batteryController =
+        TextEditingController(text: widget.product.device.battery);
+    screenSizeController =
+        TextEditingController(text: widget.product.device.screenSize);
+    purchasedPriceController =
+        TextEditingController(text: widget.product.purchasedPrice);
+    estimatedSellingPriceController =
+        TextEditingController(text: widget.product.estimatedSellingPrice);
+    warrantyController = TextEditingController(text: widget.product.warranty);
+    dateOfPurchaseController =
+        TextEditingController(text: widget.product.dateOfPurchase);
+    accessoriesController =
+        TextEditingController(text: widget.product.accessories);
+    descriptionsController =
+        TextEditingController(text: widget.product.descriptions);
   }
 
   @override
@@ -59,24 +69,46 @@ class _ProductEditScreenState extends State<ProductEditScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              buildDetailRow('Ürün Adı', nameController),
-              buildDetailRow('Aksesuarlar', accessoriesController),
-              buildDetailRow('Açıklamalar', descriptionsController),
-               buildDetailRow('Alım Fiyatı', purchasedPriceController),
-              buildDetailRow('Tahmini Satış Fiyatı', estimatedSellingPriceController),
-              buildDetailRow('Dahili Hafıza', internalMemoryController),
-              buildDetailRow('Renk', colorController),
-              buildDetailRow('Batarya', batteryController),
-              buildDetailRow('Ekran Boyutu', screenSizeController),
-              buildDetailRow('Garanti Durumu', warrantyController),
-
+              buildDetailRow('Ürün Adı', nameController, true),
+              buildDetailRow('Dahili Hafıza', internalMemoryController, true),
+              buildDetailRow('Batarya', batteryController, true),
+              buildDetailRow('Ekran Boyutu', screenSizeController, true),
+              buildDetailRow('Alım Fiyatı', purchasedPriceController, false),
+              buildDetailRow('Tahmini Satış Fiyatı',
+                  estimatedSellingPriceController, false),
+              buildDetailRow('Garanti Durumu', warrantyController, false),
+              buildDetailRow('Aksesuarlar', accessoriesController, false),
+              buildDetailRow('Açıklamalar', descriptionsController, false),
               SizedBox(height: 16.0),
-
-              ElevatedButton(
-                onPressed: () {
-                  _editProduct();
-                },
-                child: Text('Ürün Düzenle'),
+              Row(
+                children: [
+                  ElevatedButton(
+                    style: ButtonStyle(
+                      foregroundColor: MaterialStateProperty.resolveWith<Color>(
+                        (Set<MaterialState> states) {
+                          return Colors.white;
+                        },
+                      ),
+                      backgroundColor:
+                          MaterialStateProperty.resolveWith((states) {
+                        return Colors.green;
+                      }),
+                    ),
+                    onPressed: () {
+                      //_editProduct();
+                    },
+                    child: Text('Satıldı'),
+                  ),
+                  SizedBox(
+                    width: 16.0,
+                  ),
+                  ElevatedButton(
+                    onPressed: () {
+                      _editProduct();
+                    },
+                    child: Text('Ürün Düzenle'),
+                  ),
+                ],
               ),
             ],
           ),
@@ -85,7 +117,8 @@ class _ProductEditScreenState extends State<ProductEditScreen> {
     );
   }
 
-  Widget buildDetailRow(String label, TextEditingController controller) {
+  Widget buildDetailRow(
+      String label, TextEditingController controller, bool isReadOnly) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8.0),
       child: Row(
@@ -99,6 +132,7 @@ class _ProductEditScreenState extends State<ProductEditScreen> {
           Expanded(
             flex: 2,
             child: TextField(
+              readOnly: isReadOnly,
               controller: controller,
               decoration: InputDecoration(
                 border: OutlineInputBorder(),
@@ -112,10 +146,9 @@ class _ProductEditScreenState extends State<ProductEditScreen> {
 
   Future<void> _editProduct() async {
     final editedProduct = {
-     "product_id": widget.product['id'],
+      "product_id": widget.product.id,
       "warranty": warrantyController.text,
       "purchased_price": purchasedPriceController.text,
-      "selling_price": sellingPriceController.text,
       "estimated_selling_price": estimatedSellingPriceController.text,
       "date_of_purchase": dateOfPurchaseController.text,
       "is_local": "1",
@@ -127,22 +160,18 @@ class _ProductEditScreenState extends State<ProductEditScreen> {
 
     try {
       final response = await http.put(
-        Uri.parse('https://alikvkli.dev/api/product'),
+        Uri.parse('${ConfigConstant.baseUrl}/product'),
         headers: {
-           'Authorization': 'Bearer ${widget.token}',
+          'Authorization': 'Bearer ${authController.token}',
           'Accept': 'application/json',
           'Content-type': 'application/json',
-
         },
         body: jsonEncode(editedProduct),
       );
 
       if (response.statusCode == 200) {
         Navigator.pop(context, editedProduct);
-      } else {
-        
-      }
-    } catch (error) {
-    }
+      } else {}
+    } catch (error) {}
   }
 }

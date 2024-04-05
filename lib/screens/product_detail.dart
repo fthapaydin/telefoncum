@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:telefoncum/models/product.dart';
 
 class ProductDetailScreen extends StatelessWidget {
-  final Map<String, dynamic> product;
+  Product product;
 
   ProductDetailScreen({required this.product});
 
@@ -23,39 +24,37 @@ class ProductDetailScreen extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                
-                  buildDataRow('Ürün Adı', product['product']['name'] ?? ''),
+                  buildDataRow('Ürün Adı', product.device.name ?? ''),
                   buildDivider(),
-                  buildDataRow('Marka', product['product']['brand'] ?? ''),
+                  buildDataRow('Marka', product.device.brand ?? ''),
                   buildDivider(),
-                  buildDataRow('İşlemci', product['product']['os'] ?? ''),
-                  buildDivider(),
-                  buildDataRow(
-                      'Hafıza', product['product']['internal_memory'] ?? ''),
-                  buildDivider(),
-                  buildDataRow('Renk', product['product']['color'] ?? ''),
+                  buildDataRow('İşlemci', product.device.os ?? ''),
                   buildDivider(),
                   buildDataRow(
-                      'Ön Kamera', product['product']['front_camera'] ?? ''),
+                      'Hafıza', product.device.internalMemory ?? ''),
                   buildDivider(),
                   buildDataRow(
-                      'Arka Kamera', product['product']['back_camera'] ?? ''),
-                  buildDivider(),
-                  buildDataRow('Batarya Özelliği', product['product']['battery'] ?? ''),
+                      'Ön Kamera', product.device.frontCamera ?? ''),
                   buildDivider(),
                   buildDataRow(
-                      'Ekran Boyutu', product['product']['screen_size'] ?? ''),
+                      'Arka Kamera', product.device.backCamera ?? ''),
                   buildDivider(),
-                  buildDataRow('Garanti', product['warranty'] ?? ''),
+                  buildDataRow('Batarya Özelliği', product.device.battery ?? ''),
                   buildDivider(),
-                  buildDataRow('Alım Fiyatı', product['purchased_price'] ?? ''),
+                  buildDataRow(
+                      'Ekran Boyutu', product.device.screenSize ?? ''),
+                  buildDivider(),
+                  buildDataRow('Garanti', product.warranty ?? ''),
+                  buildDivider(),
+                  buildDataRow('Alım Fiyatı', product.purchasedPrice ?? ''),
                   buildDivider(),
                   buildDataRow('Beklenen Satış Fiyatı',
-                      product['estimated_selling_price'] ?? ''),
+                      product.estimatedSellingPrice ?? ''),
                   buildDivider(),
                   buildDataRow('Aksesuar',
-                      _getDisplayAccessories(product['accessories'])),
+                      _getDisplayAccessories(product.accessories)),
                   buildDivider(),
-                  buildDataRow('Alım Tarihi', product['date_of_purchase'] ?? ''),
+                  buildDataRow('Alım Tarihi', product.dateOfPurchase ?? ''),
                 ],
               ),
             ),

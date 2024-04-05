@@ -1,8 +1,12 @@
-
 import 'package:flutter/material.dart';
+import 'package:flutter_spinkit/flutter_spinkit.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
+import 'package:hexcolor/hexcolor.dart';
+import 'package:loader_overlay/loader_overlay.dart';
 import 'package:telefoncum/authentication/login_page.dart';
+import 'package:telefoncum/controllers/auth.dart';
+import 'package:telefoncum/fragments/dashboard_of_fragments.dart';
 import 'package:telefoncum/langauge.dart';
 
 void main() async {
@@ -26,20 +30,22 @@ class MyApp extends StatelessWidget {
               : Dil.en,
       fallbackLocale: Dil.varsayilan,
       debugShowCheckedModeBanner: false,
-      home: box.read('token') == null ? LoginScreen() : DashboardScreen(),
-    );
-  }
-}
-
-class DashboardScreen extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: Text('Home'),
-      ),
-      body: Center(
-        child: Text('Welcome to the App!'),
+      home: LoaderOverlay(
+        useDefaultLoading: false,
+        overlayWidgetBuilder: (_) {
+          return Center(
+            child: SpinKitRing(
+              color: HexColor("#212121"),
+              lineWidth: 4.0,
+            ),
+          );
+        },
+        child: Obx(() {
+          final authController = Get.put(AuthController());
+          return authController.isLogin.value
+              ? DashboardOfFragments()
+              : const LoginScreen();
+        }),
       ),
     );
   }

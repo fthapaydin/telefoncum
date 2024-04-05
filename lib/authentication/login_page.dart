@@ -1,231 +1,187 @@
-import 'dart:convert';
-
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
-import 'package:http/http.dart' as http;
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:flutter/services.dart';
+import 'package:hexcolor/hexcolor.dart';
 import 'package:telefoncum/authentication/register_page.dart';
+import 'package:telefoncum/controllers/auth.dart';
 import 'package:telefoncum/fragments/dashboard_of_fragments.dart';
+import 'package:telefoncum/widgets/app_bar.dart';
+import 'package:telefoncum/widgets/button.dart';
+import 'package:telefoncum/widgets/input.dart';
 
 class LoginScreen extends StatefulWidget {
+  const LoginScreen({super.key});
+
   @override
-  _LoginScreenState createState() => _LoginScreenState();
+  State<LoginScreen> createState() => _LoginScreenState();
 }
 
 class _LoginScreenState extends State<LoginScreen> {
-  final TextEditingController usernameController = TextEditingController();
-  final TextEditingController passwordController = TextEditingController();
-  bool isPasswordVisible = false;
-  bool rememberMe = false; // Added
-  String errorMessage = '';
-  String currentUser = '';
-  String telephone = '';
-  String email = '';
-  String username = '';
+  final TextEditingController _usernameController = TextEditingController();
+  final TextEditingController _passwordController = TextEditingController();
+  final AuthController _authController = AuthController();
 
-  final String apiUrl = "https://alikvkli.dev/api";
-
-  @override
-  void initState() {
-    super.initState();
-    _checkLoggedIn();
-  }
-
-  Future<void> _checkLoggedIn() async {
-    SharedPreferences prefs = await SharedPreferences.getInstance();
-    String? token = prefs.getString('token');
-
-    if (token != null) {
-      setState(() {
-        currentUser = '${prefs.getString('currentUser') ?? ''}';
-      });
-
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(
-          builder: (context) => DashboardOfFragments(
-            token: token,
-            apiUrl: apiUrl,
-            currentUser: currentUser,
-            email: email,
-            telephone: telephone,
-            username: username,
-          ),
+  void checkLogin() async {
+    if (_usernameController.text.isEmpty || _passwordController.text.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          dismissDirection: DismissDirection.up,
+          behavior: SnackBarBehavior.floating,
+          content: Text("Lütfen kullanıcı adı ve şifrenizi giriniz."),
+          duration: Duration(seconds: 3),
         ),
       );
+
+      return;
     }
-  }
 
-  Future<void> _login() async {
-    final Map<String, String> data = {
-      'username': usernameController.text,
-      'password': passwordController.text,
-    };
-
-    try {
-      final http.Response response = await http.post(
-        Uri.parse('$apiUrl/oauth/login'),
-        body: data,
-      );
-
-      if (response.statusCode == 200) {
-        final Map<String, dynamic> responseData = json.decode(response.body);
-        final String token = responseData['token'];
-        String name = responseData['user']['name'];
-        String surname = responseData['user']['surname'];
-        String email = responseData['user']['email'];
-        String telephone = responseData['user']['telephone'];
-        String username = responseData['user']['username'];
-        String currentUser = '$name $surname';
-
-        SharedPreferences prefs = await SharedPreferences.getInstance();
-        prefs.setString('email', usernameController.text);
-        prefs.setString('password', passwordController.text);
-        prefs.setString('token', token);
-        prefs.setString('currentUser', currentUser);
-        prefs.setString('telephone', telephone);
-        prefs.setString('name', name);
-        prefs.setString('surname', surname);
-        prefs.setString('name', name);
-
-        setState(() {
-          errorMessage = '';
-        });
-
-        Navigator.pushReplacement(
+    await _authController
+        .login(_usernameController.text, _passwordController.text, context)
+        .then((result) {
+      if (result['operation']) {
+        Navigator.pushAndRemoveUntil(
           context,
           MaterialPageRoute(
-            builder: (context) => DashboardOfFragments(
-              token: token,
-              apiUrl: apiUrl,
-              currentUser: currentUser,
-              email: email,
-              telephone: telephone,
-              username: username,
-            ),
+            builder: (context) =>  DashboardOfFragments(),
           ),
+          (route) => false,
         );
       } else {
-        setState(() {
-          errorMessage = 'invalid_email_or_password'.tr;
-        });
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            backgroundColor: Colors.red,
+            dismissDirection: DismissDirection.up,
+            behavior: SnackBarBehavior.floating,
+            content: Text(result['message']),
+            duration: const Duration(seconds: 3),
+          ),
+        );
       }
-    } catch (e) {}
+    });
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: Text('login'.tr),
-        centerTitle: true,
+      extendBodyBehindAppBar: true,
+      appBar: const CustomAppBar(
+        title: "",
+        canGoBack: false,
       ),
-      body: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Container(
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(10.0),
-                color: Colors.white,
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.grey.withOpacity(0.5),
-                    spreadRadius: 1,
-                    blurRadius: 5,
-                    offset: Offset(0, 3),
+      body: AnnotatedRegion<SystemUiOverlayStyle>(
+        value: SystemUiOverlayStyle.light,
+        child: GestureDetector(
+          onTap: () => FocusScope.of(context).unfocus(),
+          child: Stack(
+            children: [
+              Container(
+                height: double.infinity,
+                width: double.infinity,
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      HexColor("#55a3e6"),
+                      HexColor("#6cd4ff"),
+                      HexColor("#8ae0ff"),
+                      HexColor("#7ac7e1"),
+                    ],
+                    stops: const [0.1, 0.4, 0.7, 0.9],
                   ),
-                ],
-              ),
-              child: Padding(
-                padding: const EdgeInsets.all(16.0),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    TextField(
-                      controller: usernameController,
-                      decoration: InputDecoration(
-                        labelText: 'username'.tr,
-                        border: OutlineInputBorder(),
-                      ),
-                    ),
-                    SizedBox(height: 16.0),
-                    TextField(
-                      controller: passwordController,
-                      obscureText: !isPasswordVisible,
-                      decoration: InputDecoration(
-                        labelText: 'passowrd'.tr,
-                        border: OutlineInputBorder(),
-                        suffixIcon: IconButton(
-                          icon: Icon(
-                            isPasswordVisible
-                                ? Icons.visibility
-                                : Icons.visibility_off,
-                          ),
-                          onPressed: () {
-                            setState(() {
-                              isPasswordVisible = !isPasswordVisible;
-                            });
-                          },
-                        ),
-                      ),
-                    ),
-                    SizedBox(height: 8.0),
-                    Visibility(
-                      visible: errorMessage.isNotEmpty,
-                      child: Text(
-                        errorMessage,
-                        style: TextStyle(
-                          color: Colors.red,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ),
-                    SizedBox(height: 16.0),
-                    Row(
-                      children: [
-                        Checkbox(
-                          value: rememberMe,
-                          onChanged: (value) {
-                            setState(() {
-                              rememberMe = value ?? false;
-                            });
-                          },
-                        ),
-                        Text('Remember Me'), // Text for Remember Me
-                      ],
-                    ),
-                    ElevatedButton(
-                      onPressed: _login,
-                      child: Text('login'.tr),
-                    ),
-                    SizedBox(height: 8.0),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        TextButton(
-                          onPressed: () {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                  builder: (BuildContext context) {
-                                return RegisterScreen();
-                              }),
-                            );
-                          },
-                          child: Text('register'.tr),
-                        ),
-                        TextButton(
-                          onPressed: () {
-                            // Şifremi Unuttum
-                          },
-                          child: Text('password_forget'.tr),
-                        ),
-                      ],
-                    ),
-                  ],
                 ),
+              ),
+              Container(
+                height: double.infinity,
+                child: SingleChildScrollView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  padding: const EdgeInsets.symmetric(
+                      horizontal: 40.0, vertical: 120.0),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      const Text(
+                        'Giriş Yap',
+                        style: TextStyle(
+                            color: Colors.white,
+                            fontFamily: 'OpenSans',
+                            fontSize: 30.0,
+                            fontWeight: FontWeight.bold),
+                      ),
+                      const SizedBox(height: 30.0),
+                      CustomInput(
+                        title: 'Kullanıcı adı',
+                        icon: Icon(
+                          Icons.person,
+                          size: 20.0,
+                          color: HexColor("000000"),
+                        ),
+                        controller: _usernameController,
+                      ),
+                      const SizedBox(height: 30.0),
+                      CustomInput(
+                        title: 'Şifre',
+                        isSecure: true,
+                        icon: Icon(
+                          Icons.lock,
+                          size: 20.0,
+                          color: HexColor("#000000"),
+                        ),
+                        controller: _passwordController,
+                      ),
+                      const SizedBox(height: 5.0),
+                      _buildForgotPassword(),
+                      CustomButton(
+                        text: "Giriş Yap",
+                        onClick: checkLogin,
+                      ),
+                      _buildSignUp(context)
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildForgotPassword() {
+    return Container(
+      alignment: Alignment.centerRight,
+      child: TextButton(
+        onPressed: () => {},
+        child: const Text(
+          'Şifremi unuttum!',
+          style: TextStyle(
+            color: Colors.white,
+            fontWeight: FontWeight.bold,
+            fontFamily: 'OpenSans',
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSignUp(BuildContext context) {
+    return OutlinedButton(
+      style: OutlinedButton.styleFrom(side: BorderSide.none),
+      onPressed: () {
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) =>  RegisterScreen(),
+          ),
+        );
+      },
+      child: RichText(
+        text: const TextSpan(
+          children: [
+            TextSpan(
+              text: 'Kayıt Ol',
+              style: TextStyle(
+                color: Colors.white,
+                fontWeight: FontWeight.bold,
               ),
             ),
           ],

@@ -11,10 +11,16 @@ class Dil extends Translations {
   Map<String, Map<String, String>> get keys => {
     
       'en_US' : {
-
+        "login": "Login",
+        "username": "Username",
+        "password": "Password",
+        "forgot_password": "Forgot password!",
       },
       'tr_TR':{
-
+        "login": "Giriş Yap",
+        "username": "Kullanıcı adı",
+        "password": "Parola",
+        "forgot_password": "Şifremi unuttum!"
       }
       };
 }

@@ -1,42 +1,36 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:http/http.dart' as http;
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:telefoncum/config.dart';
+import 'package:telefoncum/controllers/auth.dart';
 
 import '../screens/totalEarning_screen.dart';
 
 class ProfileFragment extends StatefulWidget {
-  final String token;
-  final String apiUrl;
-
-  ProfileFragment({required this.token, required this.apiUrl});
   @override
   _ProfileFragmentState createState() => _ProfileFragmentState();
 }
 
 class _ProfileFragmentState extends State<ProfileFragment> {
-  String currentUser = '';
-  String email = '';
-  String telephone = '';
-  String username = '';
-   List<Map<String, dynamic>> products = [];
-   List<Map<String, dynamic>> filteredProducts = [];
+  List<Map<String, dynamic>> products = [];
+  List<Map<String, dynamic>> filteredProducts = [];
+  final authController = Get.put(AuthController());
 
   @override
   void initState() {
     super.initState();
     _fetchProducts();
-    _getUserInfo();
   }
 
   Future<void> _fetchProducts() async {
-    final url = Uri.parse('${widget.apiUrl}/product');
+    final url = Uri.parse('${ConfigConstant.baseUrl}/product');
     try {
       final response = await http.get(
         url,
         headers: {
-          'Authorization': 'Bearer ${widget.token}',
+          'Authorization': 'Bearer ${authController.token}',
           'Accept': 'application/json',
           'Content-type': 'application/json',
         },
@@ -44,7 +38,7 @@ class _ProfileFragmentState extends State<ProfileFragment> {
 
       if (response.statusCode == 200) {
         final Map<String, dynamic>? responseData = json.decode(response.body);
-print(response.body);
+        print(response.body);
 
         if (responseData != null && responseData.containsKey('data')) {
           final List<dynamic> productsData = responseData['data'] ?? [];
@@ -58,15 +52,6 @@ print(response.body);
     } catch (error) {}
   }
 
-  Future<void> _getUserInfo() async {
-    SharedPreferences prefs = await SharedPreferences.getInstance();
-    setState(() {
-      currentUser = prefs.getString('currentUser') ?? '';
-      email = prefs.getString('email') ?? '';
-      telephone = prefs.getString('telephone') ?? '';
-      username = prefs.getString('username') ?? '';
-    });
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -101,7 +86,7 @@ print(response.body);
                             fontWeight: FontWeight.bold,
                           ),
                         ),
-                        Text(currentUser),
+                        Text(authController.user!.username),
                       ],
                     ),
                     SizedBox(height: 10),
@@ -114,7 +99,7 @@ print(response.body);
                             fontWeight: FontWeight.bold,
                           ),
                         ),
-                        Text(email),
+                        Text(authController.user!.email),
                       ],
                     ),
                     SizedBox(height: 10),
@@ -127,7 +112,7 @@ print(response.body);
                             fontWeight: FontWeight.bold,
                           ),
                         ),
-                        Text(telephone),
+                        Text(authController.user!.telephone),
                       ],
                     ),
                     SizedBox(height: 10),
@@ -140,7 +125,7 @@ print(response.body);
                             fontWeight: FontWeight.bold,
                           ),
                         ),
-                        Text(username),
+                        Text(authController.user!.username),
                       ],
                     ),
                   ],
