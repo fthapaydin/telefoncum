@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
 import 'package:get/get.dart';
 import 'package:hexcolor/hexcolor.dart';
@@ -55,48 +56,99 @@ class ProductCard extends StatelessWidget {
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(2),
         ),
-        child: ListTile(
-          contentPadding: const EdgeInsets.all(16),
-          title: Text(
-            product.device.name,
-            style: const TextStyle(
-              fontWeight: FontWeight.bold,
-              fontSize: 18,
+        child: Stack(
+          children: [
+            ListTile(
+              contentPadding: const EdgeInsets.all(16),
+              title: Text(
+                product.device.name,
+                style: const TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 18,
+                ),
+              ),
+              subtitle: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const SizedBox(height: 4),
+                  Text(
+                    'Açıklama: ${product.descriptions}',
+                    style: TextStyle(color: Colors.grey[700]),
+                  ),
+                  Text(
+                    'Ödenen Tutar: ${product.purchasedPrice}',
+                    style: TextStyle(color: Colors.grey[700]),
+                  ),
+                  Text(
+                    'Tahmini Satış Fiyatı: ${product.estimatedSellingPrice}',
+                    style: TextStyle(color: Colors.grey[700]),
+                  ),
+                  Text(
+                    'Satın alma tarihi: ${product.dateOfPurchase}',
+                    style: TextStyle(color: Colors.grey[700]),
+                  ),
+                ],
+              ),
+              onTap: () {
+                _productController.setSelectedPost(product.id);
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => ProductDetailScreen(),
+                  ),
+                );
+              },
             ),
-          ),
-          subtitle: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const SizedBox(height: 4),
-              Text(
-                'Açıklama: ${product.descriptions}',
-                style: TextStyle(color: Colors.grey[700]),
+            if (product.isSelled)
+              Positioned(
+                bottom: 0,
+                right: 0,
+                child: Visibility(
+                  visible: true, // Burada gerekli koşulu ekleyebilirsiniz
+                  child: Stack(
+                    children: [
+                      CustomPaint(
+                        size: const Size(40, 40),
+                        painter: TrianglePainter(),
+                      ),
+                      const Positioned(
+                        bottom: 0,
+                        right: 0,
+                        child: Icon(
+                          Icons.check_outlined,
+                          color: Colors.white,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               ),
-              Text(
-                'Ödenen Tutar: ${product.purchasedPrice}',
-                style: TextStyle(color: Colors.grey[700]),
-              ),
-              Text(
-                'Tahmini Satış Fiyatı: ${product.estimatedSellingPrice}',
-                style: TextStyle(color: Colors.grey[700]),
-              ),
-              Text(
-                'Satın alma tarihi: ${product.dateOfPurchase}',
-                style: TextStyle(color: Colors.grey[700]),
-              ),
-            ],
-          ),
-          onTap: () {
-            _productController.setSelectedPost(product.id);
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (context) => ProductDetailScreen(),
-              ),
-            );
-          },
+          ],
         ),
       ),
     );
+  }
+}
+
+class TrianglePainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = Colors.green
+      ..strokeWidth = 2
+      ..strokeCap = StrokeCap.round;
+
+    final path = Path()
+      ..moveTo(0, size.height)
+      ..lineTo(size.width, size.height)
+      ..lineTo(size.width, 0)
+      ..close();
+
+    canvas.drawPath(path, paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) {
+    return false;
   }
 }

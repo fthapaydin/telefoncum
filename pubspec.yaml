@@ -39,3 +39,4 @@ flutter:
     - assets/images/mobilephone.png
     - assets/images/using-phone.png
     - assets/animations/connection_refused.json
+    - assets/animations/no_data.json

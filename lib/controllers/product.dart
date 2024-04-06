@@ -384,29 +384,35 @@ class ProductController extends GetxController {
     }
   }
 
-  Future<void> updateProduct(
-    String warranty,
-    String purchasedPrice,
-    String estimatedSellingPrice,
-    String dateOfPurchase,
-    String accessories,
-    String descriptions,
-  ) async {
+  Future<void> updateProduct({
+    required String warranty,
+    required String purchasedPrice,
+    required String estimatedSellingPrice,
+    required String dateOfPurchase,
+    required String accessories,
+    required String descriptions,
+    required String isSelled,
+    required String isLocal,
+    required String isSecondHand,
+    required String isBox,
+  }) async {
     final Map<String, dynamic> data = {
       "product_id": selectedProduct.value!.id,
       "warranty": warranty,
       "purchased_price": purchasedPrice,
       "estimated_selling_price": estimatedSellingPrice,
       "date_of_purchase": dateOfPurchase,
-      "is_local": "1",
-      "is_box": "0",
-      "is_second_hand": "1",
-      "is_selled": selectedProduct.value!.isSelled == true ? 1 : 0,
+      "is_local": isLocal,
+      "is_box": isBox,
+      "is_second_hand": isSecondHand,
+      "is_selled": isSelled,
       "accessories": accessories,
       "descriptions": descriptions,
     };
 
     String jsonData = jsonEncode(data);
+
+    print(jsonData.toString());
 
     try {
       final response = await http.put(
@@ -430,34 +436,32 @@ class ProductController extends GetxController {
             pagingController.itemList![index] = updatedProduct;
             pagingController.itemList = List.from(pagingController.itemList!);
           }
-          print("[isselled] ${updatedProduct.isSelled}");
+
           if (updatedProduct.isSelled) {
-            int soldIndex = soldProductsPagingController.itemList!
-                .indexWhere((p) => p.id == updatedProduct.id);
+            int soldIndex = soldProductsPagingController.itemList
+                    ?.indexWhere((p) => p.id == updatedProduct.id) ??
+                -1;
             if (soldIndex != -1) {
-              soldProductsPagingController.itemList![index] = updatedProduct;
+              soldProductsPagingController.itemList![soldIndex] =
+                  updatedProduct;
               soldProductsPagingController.itemList =
                   List.from(soldProductsPagingController.itemList!);
             } else {
-              var currentList =
-                  List<Product>.from(soldProductsPagingController.itemList!);
-              currentList.insert(0, updatedProduct);
-              soldProductsPagingController.itemList = currentList;
+              soldProductsPagingController.itemList?.insert(0, updatedProduct);
             }
           } else {
-            print("ererer1");
-
-            int soldIndex = soldProductsPagingController.itemList!
-                .indexWhere((p) => p.id == updatedProduct.id);
+            int soldIndex = soldProductsPagingController.itemList
+                    ?.indexWhere((p) => p.id == updatedProduct.id) ??
+                -1;
             if (soldIndex != -1) {
-              soldProductsPagingController.itemList!
-                  .removeWhere((p) => p.id == updatedProduct.id);
+              soldProductsPagingController.itemList!.removeAt(soldIndex);
               soldProductsPagingController.itemList =
                   List.from(soldProductsPagingController.itemList!);
             } else {
-              print("ererer");
+              print("No item found to remove.");
             }
           }
+
           showCustomSnackBar(
             title: "İşlem Başarılı",
             message: responseData['message'],

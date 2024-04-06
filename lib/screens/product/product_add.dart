@@ -1,11 +1,7 @@
-import 'dart:convert';
-
 import 'package:flutter/material.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_spinkit/flutter_spinkit.dart';
 import 'package:get/get.dart';
 import 'package:hexcolor/hexcolor.dart';
-import 'package:http/http.dart' as http;
 import 'package:intl/intl.dart';
 import 'package:loader_overlay/loader_overlay.dart';
 import 'package:telefoncum/constants/config.dart';
@@ -179,7 +175,7 @@ class _ProductAddScreenState extends State<ProductAddScreen> {
       title,
       style: const TextStyle(
         color: Colors.black,
-        fontSize: 16.5,
+        fontSize: 16,
         fontWeight: FontWeight.bold,
       ),
     );
