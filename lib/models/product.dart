@@ -13,6 +13,7 @@ class Product {
   String accessories;
   String descriptions;
   Device device;
+  bool isSelled;
   User user;
   String createDate;
   String updateDate;
@@ -29,6 +30,7 @@ class Product {
     required this.accessories,
     required this.descriptions,
     required this.device,
+    required this.isSelled,
     required this.user,
     required this.createDate,
     required this.updateDate,
@@ -41,6 +43,7 @@ class Product {
       purchasedPrice: json['purchased_price'],
       estimatedSellingPrice: json['estimated_selling_price'],
       dateOfPurchase: json['date_of_purchase'],
+      isSelled: json['is_selled'] == "0" ? false : true,
       checkLocal: json['is_local'],
       checkBox: json['is_box'],
       checkSecondHand: json['is_second_hand'],

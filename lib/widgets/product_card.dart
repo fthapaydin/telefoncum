@@ -1,14 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
+import 'package:get/get.dart';
 import 'package:hexcolor/hexcolor.dart';
+import 'package:telefoncum/controllers/product.dart';
 import 'package:telefoncum/models/product.dart';
-import 'package:telefoncum/screens/edit_product.dart';
-import 'package:telefoncum/screens/product_detail.dart';
+import 'package:telefoncum/screens/product/product_detail.dart';
+import 'package:telefoncum/screens/product/product_edit.dart';
 
 class ProductCard extends StatelessWidget {
   final Product product;
 
   ProductCard({Key? key, required this.product}) : super(key: key);
+
+  final _productController = Get.put(ProductController());
 
   @override
   Widget build(BuildContext context) {
@@ -20,12 +24,11 @@ class ProductCard extends StatelessWidget {
           SlidableAction(
             flex: 2,
             onPressed: (BuildContext context) {
+              _productController.setSelectedPost(product.id);
               Navigator.push(
                 context,
                 MaterialPageRoute(
-                  builder: (context) => ProductEditScreen(
-                    product: product,
-                  ),
+                  builder: (context) => const ProductEditScreen(),
                 ),
               );
             },
@@ -36,14 +39,7 @@ class ProductCard extends StatelessWidget {
           ),
           SlidableAction(
             onPressed: (BuildContext context) {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (context) => ProductDetailScreen(
-                    product: product,
-                  ),
-                ),
-              );
+              _productController.deleteProduct(product: product);
             },
             backgroundColor: Colors.redAccent,
             foregroundColor: Colors.white,
@@ -91,12 +87,11 @@ class ProductCard extends StatelessWidget {
             ],
           ),
           onTap: () {
+            _productController.setSelectedPost(product.id);
             Navigator.push(
               context,
               MaterialPageRoute(
-                builder: (context) => ProductDetailScreen(
-                  product: product,
-                ),
+                builder: (context) => ProductDetailScreen(),
               ),
             );
           },

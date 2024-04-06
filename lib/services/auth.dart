@@ -1,5 +1,5 @@
 import 'package:http/http.dart' as http;
-import 'package:telefoncum/config.dart';
+import 'package:telefoncum/constants/config.dart';
 
 class AuthService {
   Future<http.Response> login(String username, String password) async {

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:http/http.dart' as http;
-import 'package:telefoncum/authentication/login_page.dart';
+import 'package:telefoncum/screens/login/login.dart';
 
 
 class RegisterScreen extends StatefulWidget {

@@ -26,47 +26,37 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
             horizontal: 16,
             vertical: 12,
           ),
-          child: Stack(
-            alignment: Alignment.center,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.start,
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  if (canGoBack)
-                    InkWell(
-                      onTap: () {
-                        Navigator.of(context).pop();
-                      },
-                      child: const CircleAvatar(
-                        backgroundColor: Colors.transparent,
-                        radius: 20,
-                        child: Icon(
-                          Icons.arrow_back,
-                          color: Colors.white,
-                        ),
-                      ),
-                    ),
-                  Expanded(
-                    child: Center(
-                      child: Text(
-                        title,
-                        style: TextStyle(
-                          fontWeight: FontWeight.bold,
-                          fontSize: 18,
-                          color: textColor ?? Colors.white,
-                        ),
-                        overflow: TextOverflow.ellipsis,
-                      ),
+              if (canGoBack)
+                InkWell(
+                  onTap: () {
+                    Navigator.of(context).pop();
+                  },
+                  child: const CircleAvatar(
+                    backgroundColor: Colors.transparent,
+                    radius: 20,
+                    child: Icon(
+                      Icons.arrow_back,
+                      color: Colors.white,
                     ),
                   ),
-                ],
-              ),
-              if (actionButton != null)
-                Positioned(
-                  right: 0,
-                  child: actionButton!,
                 ),
+              Expanded(
+                child: Center(
+                  child: Text(
+                    title,
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 18,
+                      color: textColor ?? Colors.white,
+                    ),
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ),
+              if (actionButton != null) actionButton!,
             ],
           ),
         ),

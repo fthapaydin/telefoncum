@@ -4,10 +4,10 @@ import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:hexcolor/hexcolor.dart';
 import 'package:loader_overlay/loader_overlay.dart';
-import 'package:telefoncum/authentication/login_page.dart';
 import 'package:telefoncum/controllers/auth.dart';
-import 'package:telefoncum/fragments/dashboard_of_fragments.dart';
-import 'package:telefoncum/langauge.dart';
+import 'package:telefoncum/constants/langauge.dart';
+import 'package:telefoncum/screens/home.dart';
+import 'package:telefoncum/screens/login/login.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -43,7 +43,7 @@ class MyApp extends StatelessWidget {
         child: Obx(() {
           final authController = Get.put(AuthController());
           return authController.isLogin.value
-              ? DashboardOfFragments()
+              ? const HomeScreen()
               : const LoginScreen();
         }),
       ),

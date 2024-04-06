@@ -9,6 +9,7 @@ class Device {
   String backCamera;
   String frontCamera;
   String battery;
+  int? id;
 
   Device({
     required this.name,
@@ -21,6 +22,7 @@ class Device {
     required this.backCamera,
     required this.frontCamera,
     required this.battery,
+    this.id
   });
 
   factory Device.fromJson(Map<String, dynamic> json) {
@@ -35,6 +37,7 @@ class Device {
       backCamera: json['back_camera'],
       frontCamera: json['front_camera'],
       battery: json['battery'],
+      id: json['id'],
     );
   }
 }

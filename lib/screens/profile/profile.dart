@@ -3,17 +3,17 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:http/http.dart' as http;
-import 'package:telefoncum/config.dart';
+import 'package:telefoncum/constants/config.dart';
 import 'package:telefoncum/controllers/auth.dart';
 
-import '../screens/totalEarning_screen.dart';
+class ProfileScreen extends StatefulWidget {
+  const ProfileScreen({super.key});
 
-class ProfileFragment extends StatefulWidget {
   @override
-  _ProfileFragmentState createState() => _ProfileFragmentState();
+  _ProfileScreenState createState() => _ProfileScreenState();
 }
 
-class _ProfileFragmentState extends State<ProfileFragment> {
+class _ProfileScreenState extends State<ProfileScreen> {
   List<Map<String, dynamic>> products = [];
   List<Map<String, dynamic>> filteredProducts = [];
   final authController = Get.put(AuthController());
@@ -132,7 +132,7 @@ class _ProfileFragmentState extends State<ProfileFragment> {
                 ),
               ),
             ),
-            TotalEarningsScreen(products: products).buildBody(context),
+            //TotalEarningsScreen(products: products).buildBody(context),
           ],
         ),
       ),

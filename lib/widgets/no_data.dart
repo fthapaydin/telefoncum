@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:hexcolor/hexcolor.dart';
 import 'package:lottie/lottie.dart';
 
 class NoDataFound extends StatelessWidget {
-  const NoDataFound({super.key, required this.text, required this.onClick});
+  NoDataFound(
+      {super.key, required this.text, required this.onClick,required this.showTitle});
+  bool showTitle;
   final String text;
   final VoidCallback onClick;
 
@@ -14,7 +17,8 @@ class NoDataFound extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Lottie.asset('assets/animations/connection_refused.json'),
-          const Text("Sunucu ile bağlantı kurulamadı!"),
+          if(showTitle)
+            const Text("Sunucu ile bağlantı kurulamadı!") ,
           const SizedBox(height: 16.0),
           ElevatedButton(
             style: ButtonStyle(

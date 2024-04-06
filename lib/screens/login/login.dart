@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:hexcolor/hexcolor.dart';
-import 'package:telefoncum/authentication/register_page.dart';
 import 'package:telefoncum/controllers/auth.dart';
-import 'package:telefoncum/fragments/dashboard_of_fragments.dart';
+import 'package:telefoncum/screens/home.dart';
+import 'package:telefoncum/screens/register/register.dart';
 import 'package:telefoncum/widgets/app_bar.dart';
 import 'package:telefoncum/widgets/button.dart';
 import 'package:telefoncum/widgets/input.dart';
@@ -41,7 +41,7 @@ class _LoginScreenState extends State<LoginScreen> {
         Navigator.pushAndRemoveUntil(
           context,
           MaterialPageRoute(
-            builder: (context) =>  DashboardOfFragments(),
+            builder: (context) =>  const HomeScreen(),
           ),
           (route) => false,
         );
