@@ -9,7 +9,7 @@ import 'package:telefoncum/widgets/button.dart';
 import 'package:telefoncum/widgets/input.dart';
 
 class LoginScreen extends StatefulWidget {
-  const LoginScreen({super.key});
+  LoginScreen({super.key});
 
   @override
   State<LoginScreen> createState() => _LoginScreenState();
@@ -129,7 +129,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         controller: _passwordController,
                       ),
                       const SizedBox(height: 5.0),
-                      _buildForgotPassword(),
+                      // _buildForgotPassword(),
                       CustomButton(
                         text: "Giriş Yap",
                         onClick: checkLogin,

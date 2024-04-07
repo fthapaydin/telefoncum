@@ -46,27 +46,6 @@ class _HomeScreenState extends State<HomeScreen>
     )
   ];
 
-  // final List<BottomNavigationBarItem> _tabs = const [
-  //   BottomNavigationBarItem(
-  //     icon: Icon(Icons.inventory, size: 30),
-  //     label: 'Ürünler',
-  //     backgroundColor: Colors.red,
-  //   ),
-  //   BottomNavigationBarItem(
-  //     icon: Icon(
-  //       Icons.phone,
-  //       size: 30,
-  //     ),
-  //     label: 'Satılan Cihazlar',
-  //     backgroundColor: Colors.red,
-  //   ),
-  //   BottomNavigationBarItem(
-  //     icon: Icon(Icons.person, size: 30),
-  //     label: 'Profil',
-  //     backgroundColor: Colors.red,
-  //   ),
-  // ];
-
   void changeTab(int tabId) {
     setState(() {
       _activeTab = tabId;
@@ -89,14 +68,15 @@ class _HomeScreenState extends State<HomeScreen>
       child: Scaffold(
         extendBodyBehindAppBar: true,
         appBar: CustomAppBar(
-          title:
-              "${formatName(authController.user!.name)} ${formatName(authController.user!.surname)}",
+          title: _tabs[_activeTab].title,
           backgroundColor: ConfigConstant.primaryColor,
           canGoBack: false,
           actionButton: Row(
             children: [
               IconButton(
-                onPressed: authController.logout,
+                onPressed: () {
+                  authController.logout();
+                },
                 icon: const Icon(Icons.logout_outlined),
                 color: Colors.white,
               )

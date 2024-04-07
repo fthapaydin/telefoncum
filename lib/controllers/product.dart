@@ -78,19 +78,11 @@ class ProductController extends GetxController {
   }
 
   Future<void> getDevices(BuildContext context) async {
-    final url = Uri.parse(
-        '${ConfigConstant.baseUrl}/config/device?brand_id=${selectedBrand.value!.id}');
-
     try {
       context.loaderOverlay.show();
 
-      final response = await http.get(
-        url,
-        headers: {
-          'Authorization': 'Bearer ${authController.token}',
-          'Accept': 'application/json',
-          'Content-type': 'application/json',
-        },
+      final response = await _productService.fetchDevices(
+        brandId: selectedBrand.value!.id,
       );
 
       if (response.statusCode == 200) {
@@ -131,18 +123,9 @@ class ProductController extends GetxController {
   }
 
   Future<void> getBrands(BuildContext context) async {
-    final url = Uri.parse('${ConfigConstant.baseUrl}/config/brands');
-
     try {
       context.loaderOverlay.show();
-      final response = await http.get(
-        url,
-        headers: {
-          'Authorization': 'Bearer ${authController.token}',
-          'Accept': 'application/json',
-          'Content-type': 'application/json',
-        },
-      );
+      final response = await _productService.fetchBrands();
 
       if (response.statusCode == 200) {
         var responseData = json.decode(response.body);
@@ -232,22 +215,11 @@ class ProductController extends GetxController {
 
     String jsonData = jsonEncode(data);
 
-    print(jsonData);
-
-    final url = Uri.parse('${ConfigConstant.baseUrl}/product');
-
     try {
       context.loaderOverlay.show();
 
-      final response = await http.post(
-        url,
-        headers: {
-          'Authorization': 'Bearer ${authController.token}',
-          'Accept': 'application/json',
-          'Content-type': 'application/json',
-        },
-        body: jsonData,
-      );
+      final response = await _productService.createProduct(jsonData);
+
       if (response.statusCode == 200) {
         var responseData = json.decode(response.body);
         if (responseData['success'] == 1) {
@@ -302,16 +274,91 @@ class ProductController extends GetxController {
     selectedProduct.value = find;
   }
 
-  void toggleSelledProduct(bool value) {
-    selectedProduct.value!.isSelled = !selectedProduct.value!.isSelled;
-    print(selectedProduct.value!.isSelled);
-    print("update selled");
-    update();
+  Future<void> toggleSelledProduct(Product product) async {
+    final Map<String, dynamic> data = {
+      "product_id": product.id,
+      "warranty": product.warranty,
+      "purchased_price": product.purchasedPrice,
+      "estimated_selling_price": product.estimatedSellingPrice,
+      "date_of_purchase": product.dateOfPurchase,
+      "is_local": product.checkLocal,
+      "is_box": product.checkBox,
+      "is_second_hand": product.checkSecondHand,
+      "is_selled": product.isSelled == true ? "0" : "1",
+      "accessories": product.accessories,
+      "descriptions": product.descriptions,
+    };
+
+    String jsonData = jsonEncode(data);
+
+    try {
+      final response = await _productService.updateProduct(jsonData: jsonData);
+
+      if (response.statusCode == 200) {
+        var responseData = json.decode(response.body);
+        if (responseData['success'] == 1) {
+          Product updatedProduct = Product.fromJson(responseData['data']);
+          selectedProduct.value = updatedProduct;
+          int index = pagingController.itemList!
+              .indexWhere((p) => p.id == updatedProduct.id);
+          if (index != -1) {
+            pagingController.itemList![index] = updatedProduct;
+            pagingController.itemList = List.from(pagingController.itemList!);
+          }
+
+          if (updatedProduct.isSelled) {
+            int soldIndex = soldProductsPagingController.itemList
+                    ?.indexWhere((p) => p.id == updatedProduct.id) ??
+                -1;
+            if (soldIndex != -1) {
+              soldProductsPagingController.itemList![soldIndex] =
+                  updatedProduct;
+              soldProductsPagingController.itemList =
+                  List.from(soldProductsPagingController.itemList!);
+            } else {
+              soldProductsPagingController.itemList?.insert(0, updatedProduct);
+            }
+          } else {
+            int soldIndex = soldProductsPagingController.itemList
+                    ?.indexWhere((p) => p.id == updatedProduct.id) ??
+                -1;
+            if (soldIndex != -1) {
+              soldProductsPagingController.itemList!.removeAt(soldIndex);
+              soldProductsPagingController.itemList =
+                  List.from(soldProductsPagingController.itemList!);
+            } else {
+              print("No item found to remove.");
+            }
+          }
+
+          showCustomSnackBar(
+            title: "İşlem Başarılı",
+            message: responseData['message'],
+            isError: false,
+          );
+
+          update();
+        } else {
+          showCustomSnackBar(
+            title: "Hata",
+            message: responseData['message'],
+            isError: true,
+          );
+        }
+        // Navigator.pop(context, editedProduct);
+      } else {
+        showCustomSnackBar(
+          title: "Hata",
+          message: "Teknik bir sorun oluştu!",
+          isError: true,
+        );
+      }
+    } catch (error) {
+      print("product update exception: ${error}");
+    }
   }
 
   Future<void> deleteProduct({bool? goBack, Product? product}) async {
-    final url = Uri.parse('${ConfigConstant.baseUrl}/api/product');
-
     try {
       final Map<String, dynamic> data = {
         'product_id': product != null
@@ -321,14 +368,7 @@ class ProductController extends GetxController {
 
       String jsonData = jsonEncode(data);
 
-      final response =
-          await http.delete(Uri.parse('${ConfigConstant.baseUrl}/product'),
-              headers: {
-                'Authorization': 'Bearer ${authController.token}',
-                'Accept': 'application/json',
-                'Content-type': 'application/json',
-              },
-              body: jsonData);
+      final response = await _productService.deleteProduct(jsonData: jsonData);
 
       if (response.statusCode == 200) {
         var responseData = json.decode(response.body);
@@ -360,7 +400,7 @@ class ProductController extends GetxController {
           );
 
           if (goBack!) {
-            Get.offAll(const HomeScreen());
+            Get.offAll(() => const HomeScreen());
           }
           update();
         } else {
@@ -412,18 +452,8 @@ class ProductController extends GetxController {
 
     String jsonData = jsonEncode(data);
 
-    print(jsonData.toString());
-
     try {
-      final response = await http.put(
-        Uri.parse('${ConfigConstant.baseUrl}/product'),
-        headers: {
-          'Authorization': 'Bearer ${authController.token}',
-          'Accept': 'application/json',
-          'Content-type': 'application/json',
-        },
-        body: jsonData,
-      );
+      final response = await _productService.updateProduct(jsonData: jsonData);
 
       if (response.statusCode == 200) {
         var responseData = json.decode(response.body);

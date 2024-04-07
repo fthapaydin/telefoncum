@@ -1,9 +1,6 @@
-import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:http/http.dart' as http;
 import 'package:intl/intl.dart';
-import 'package:telefoncum/constants/config.dart';
 import 'package:telefoncum/controllers/auth.dart';
 
 class ProfileScreen extends StatefulWidget {
@@ -56,8 +53,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
                               size: 18.0,
                             ),
                             const SizedBox(width: 8.0),
-                            Text(
-                              "Kullanıcı adı : @${authController.user!.username}",
+                            Obx(
+                              () => Text(
+                                "Kullanıcı adı : @${authController.user.value?.username}",
+                              ),
                             ),
                           ],
                         ),
@@ -68,8 +67,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
                               size: 16.0,
                             ),
                             const SizedBox(width: 8.0),
-                            Text(
-                              'E-mail: ${authController.user!.email}',
+                            Obx(
+                              () => Text(
+                                'E-mail: ${authController.user.value?.email}',
+                              ),
                             ),
                           ],
                         ),
@@ -80,42 +81,51 @@ class _ProfileScreenState extends State<ProfileScreen> {
                               size: 16.0,
                             ),
                             const SizedBox(width: 8.0),
-                            Text("Telefon: ${authController.user!.telephone}")
+                            Obx(
+                              () => Text(
+                                  "Telefon: ${authController.user.value?.telephone}"),
+                            )
                           ],
                         ),
                         const Divider(),
-                        Row(
-                          children: [
-                            const Icon(
-                              Icons.info,
-                              size: 16.0,
-                            ),
-                            const SizedBox(width: 8.0),
-                            Text(
-                                "Toplam Cihaz Sayısı: ${authController.totalDevice}"),
-                          ],
+                        Obx(
+                          () => Row(
+                            children: [
+                              const Icon(
+                                Icons.info,
+                                size: 16.0,
+                              ),
+                              const SizedBox(width: 8.0),
+                              Text(
+                                  "Toplam Cihaz Sayısı: ${authController.totalDevice}"),
+                            ],
+                          ),
                         ),
-                        Row(
-                          children: [
-                            const Icon(
-                              Icons.info,
-                              size: 16.0,
-                            ),
-                            const SizedBox(width: 8.0),
-                            Text(
-                                "Toplam Satılan Cihaz Sayısı: ${authController.totalSoldDevice}")
-                          ],
+                        Obx(
+                          () => Row(
+                            children: [
+                              const Icon(
+                                Icons.info,
+                                size: 16.0,
+                              ),
+                              const SizedBox(width: 8.0),
+                              Text(
+                                  "Toplam Satılan Cihaz Sayısı: ${authController.totalSoldDevice}")
+                            ],
+                          ),
                         ),
-                        Row(
-                          children: [
-                            const Icon(
-                              Icons.info,
-                              size: 16.0,
-                            ),
-                            const SizedBox(width: 8.0),
-                            Text(
-                                "Satışı Bekleyen Cihaz Sayısı: ${authController.totalWaitingDevice}")
-                          ],
+                        Obx(
+                          () => Row(
+                            children: [
+                              const Icon(
+                                Icons.info,
+                                size: 16.0,
+                              ),
+                              const SizedBox(width: 8.0),
+                              Text(
+                                  "Satışı Bekleyen Cihaz Sayısı: ${authController.totalWaitingDevice}")
+                            ],
+                          ),
                         )
                       ],
                     ),
@@ -124,26 +134,32 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      _buildTotalPriceCard(
-                        title:
-                            'Toplam Satışı Gerçekleşen Cihazlardan Kazanılan Ücret',
-                        price: authController.totalSoldEstimatedEarning.value,
-                        context: context,
-                        color: Colors.green,
+                      Obx(
+                        () => _buildTotalPriceCard(
+                          title:
+                              'Toplam Satışı Gerçekleşen Cihazlardan Kazanılan Ücret',
+                          price: authController.totalSoldEstimatedEarning.value,
+                          context: context,
+                          color: Colors.green,
+                        ),
                       ),
                       const SizedBox(height: 16.0),
-                      _buildTotalPriceCard(
-                        title: 'Cihazlara Ödenen Ücret',
-                        price: authController.totalPurchased.value,
-                        context: context,
-                        color: Colors.blue,
+                      Obx(
+                        () => _buildTotalPriceCard(
+                          title: 'Cihazlara Ödenen Ücret',
+                          price: authController.totalPurchased.value,
+                          context: context,
+                          color: Colors.blue,
+                        ),
                       ),
                       const SizedBox(height: 16.0),
-                      _buildTotalPriceCard(
-                        title: 'Satış Beklenen Cihazlardan Kazanılacak Ücret',
-                        price: authController.totalEstimatedEarning.value,
-                        context: context,
-                        color: Colors.orange,
+                      Obx(
+                        () => _buildTotalPriceCard(
+                          title: 'Satış Beklenen Cihazlardan Kazanılacak Ücret',
+                          price: authController.totalEstimatedEarning.value,
+                          context: context,
+                          color: Colors.orange,
+                        ),
                       ),
                     ],
                   )
@@ -158,9 +174,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   String formatCurrency(var price) {
-  final formatter = NumberFormat("#,##0.00", "tr_TR");
-  return '${formatter.format(price)} TL';
-}
+    final formatter = NumberFormat("#,##0.00", "tr_TR");
+    return '${formatter.format(price)} TL';
+  }
 
   Widget _buildTotalPriceCard({
     required String title,

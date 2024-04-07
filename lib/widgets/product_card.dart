@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
 import 'package:get/get.dart';
 import 'package:hexcolor/hexcolor.dart';
@@ -19,6 +18,22 @@ class ProductCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Slidable(
       key: UniqueKey(),
+      startActionPane: ActionPane(
+        motion: const ScrollMotion(),
+        children: [
+          SlidableAction(
+            onPressed: (BuildContext context) {
+              _productController.toggleSelledProduct(product);
+            },
+            backgroundColor: product.isSelled ? Colors.redAccent : Colors.green,
+            foregroundColor: Colors.white,
+            icon: product.isSelled ? Icons.remove_done : Icons.check,
+            label: product.isSelled
+                ? 'Satıldı işaretini kaldır'
+                : 'Satıldı olarak işaretle',
+          )
+        ],
+      ),
       endActionPane: ActionPane(
         motion: const ScrollMotion(),
         children: [

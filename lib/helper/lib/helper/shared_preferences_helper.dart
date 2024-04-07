@@ -1,19 +1,21 @@
 import 'package:shared_preferences/shared_preferences.dart';
 
 class SharedPreferencesHelper {
-  static Future<void> setBool(String key, bool value) async {
+  static Future<bool> setBool(String key, bool value) async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     await prefs.setBool(key, value);
+    return value;
   }
 
-  static Future<bool?> getBool(String key) async {
+  static Future<bool> getBool(String key) async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
-    return prefs.getBool(key) as bool;
+    return prefs.getBool(key) ?? false;
   }
 
-  static Future<void> setString(String key, String value) async {
+  static Future<String> setString(String key, String value) async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     await prefs.setString(key, value);
+    return value;
   }
 
   static Future<String?> getString(String key) async {
