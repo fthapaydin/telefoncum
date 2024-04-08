@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
+import 'package:telefoncum/constants/config.dart';
 import 'package:telefoncum/controllers/auth.dart';
 
 class ProfileScreen extends StatefulWidget {
@@ -173,10 +174,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  String formatCurrency(var price) {
-    final formatter = NumberFormat("#,##0.00", "tr_TR");
-    return '${formatter.format(price)} TL';
-  }
+
 
   Widget _buildTotalPriceCard({
     required String title,
@@ -208,7 +206,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  '${formatCurrency(price)}',
+                  '${ConfigConstant.formatCurrency(price)}',
                   style: const TextStyle(
                     fontSize: 18.0,
                     color: Colors.white,

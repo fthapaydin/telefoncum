@@ -1,5 +1,5 @@
-
 import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
 import 'package:hexcolor/hexcolor.dart';
 import 'package:infinite_scroll_pagination/infinite_scroll_pagination.dart';
@@ -29,37 +29,59 @@ class _ProductSoldScrenState extends State<ProductSoldScren> {
 
   @override
   Widget build(BuildContext context) {
-    return RefreshIndicator(
-      color: HexColor("#212121"),
-      onRefresh: () async {
-        await _productController.refreshSoldProducts();
-      },
-      child: PagedListView<int, Product>(
-        scrollController: _scrollController,
-        pagingController: _productController.soldProductsPagingController,
-        builderDelegate: PagedChildBuilderDelegate<Product>(
-          itemBuilder: (context, item, index) => ProductCard(product: item),
-          firstPageErrorIndicatorBuilder: (context) => NoDataFound(
-            showTitle: true,
-            text: "Tekrar dene",
-            onClick: () async {
-              await _productController.refreshSoldProducts();
-            },
+    return Scaffold(
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(left: 16.0, top: 16.0, bottom: 8.0),
+            child: Text(
+              'Satılan Cihaz Listesi', // Buraya başlık ekleyin
+              style: TextStyle(
+                fontWeight: FontWeight.bold,
+                color: Colors.black.withOpacity(0.7),
+                fontSize: 24.0,
+              ),
+            ),
           ),
-          noItemsFoundIndicatorBuilder: (context) => NoDataFound(
-            showTitle: false,
-            text: "Gösterilecek cihaz listesi bulunamadı.",
-            onClick: () async {
-              await _productController.refreshSoldProducts();
-            },
+          Expanded(
+            child: RefreshIndicator(
+              color: HexColor("#212121"),
+              onRefresh: () async {
+                await _productController.refreshSoldProducts();
+              },
+              child: PagedListView<int, Product>(
+                scrollController: _scrollController,
+                pagingController:
+                    _productController.soldProductsPagingController,
+                builderDelegate: PagedChildBuilderDelegate<Product>(
+                  itemBuilder: (context, item, index) =>
+                      ProductCard(product: item),
+                  firstPageErrorIndicatorBuilder: (context) => NoDataFound(
+                    showTitle: true,
+                    text: "Tekrar dene",
+                    onClick: () async {
+                      await _productController.refreshSoldProducts();
+                    },
+                  ),
+                  noItemsFoundIndicatorBuilder: (context) => NoDataFound(
+                    showTitle: false,
+                    text: "Gösterilecek cihaz listesi bulunamadı.",
+                    onClick: () async {
+                      await _productController.refreshSoldProducts();
+                    },
+                  ),
+                  firstPageProgressIndicatorBuilder: (_) => const Loading(
+                    text: "Cihaz listesi yükleniyor...",
+                  ),
+                  newPageProgressIndicatorBuilder: (_) => const Loading(
+                    text: "",
+                  ),
+                ),
+              ),
+            ),
           ),
-          firstPageProgressIndicatorBuilder: (_) => const Loading(
-            text: "Cihaz listesi yükleniyor...",
-          ),
-          newPageProgressIndicatorBuilder: (_) => const Loading(
-            text: "",
-          ),
-        ),
+        ],
       ),
     );
   }

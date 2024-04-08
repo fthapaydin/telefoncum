@@ -130,9 +130,9 @@ class _ProductEditScreenState extends State<ProductEditScreen> {
                   ],
                 ),
                 const SizedBox(height: 16.0),
-                _buildTextField(purchasedPriceController, 'Satın alım fiyatı'),
+                _buildTextField(purchasedPriceController, 'Satın Alım Fiyatı'),
                 _buildTextField(
-                    estimatedSellingPriceController, 'Tahmini satış fiyatı'),
+                    estimatedSellingPriceController, 'Satış Fiyatı'),
                 _buildTextField(accessoriesController, 'Aksesuarlar'),
                 _buildTextField(descriptionsController, 'Açıklama'),
                 _buildCheckboxField(selledController, "Cihaz Satıldı"),

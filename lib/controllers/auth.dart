@@ -10,7 +10,7 @@ import 'package:telefoncum/widgets/snackbar.dart';
 
 class AuthController extends GetxController {
   final AuthService _authService = AuthService();
-
+  
   RxBool isLogin = false.obs;
   String? token;
   Rx<User?> user = Rx<User?>(null);
@@ -115,13 +115,15 @@ class AuthController extends GetxController {
   ) async {
     try {
       context.loaderOverlay.show();
+
       final res = await _authService.register(
-        email,
-        username,
-        password,
-        phone,
-        name,
-        surname,
+        email: email,
+        name: name,
+        surname: surname,
+        password: password,
+        username: username,
+        telephone: phone,
+        //deviceData: deviceData,
       );
 
       if (res.statusCode == 200) {
@@ -132,14 +134,14 @@ class AuthController extends GetxController {
             'message': 'Hesabınız başarıyla oluşturuldu, giriş yapabilirsiniz.'
           };
         } else {
-          return {
-            'operation': false,
-            'message': resData['message']
-          };
+          return {'operation': false, 'message': resData['message']};
         }
       } else {
         print(res.body);
-        return {'operation': false, 'message': "Kullanıcı adı veya email adresi zaten kullanılıyor."};
+        return {
+          'operation': false,
+          'message': "Kullanıcı adı veya email adresi zaten kullanılıyor."
+        };
       }
     } catch (e) {
       print("login error exception : ${e.toString()}");

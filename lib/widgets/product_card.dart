@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
 import 'package:get/get.dart';
 import 'package:hexcolor/hexcolor.dart';
+import 'package:telefoncum/constants/config.dart';
 import 'package:telefoncum/controllers/product.dart';
 import 'package:telefoncum/models/product.dart';
 import 'package:telefoncum/screens/product/product_detail.dart';
@@ -69,38 +70,44 @@ class ProductCard extends StatelessWidget {
         color: HexColor("#ffffff"),
         margin: const EdgeInsets.all(8),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(2),
+          borderRadius: BorderRadius.circular(5),
         ),
         child: Stack(
           children: [
             ListTile(
               contentPadding: const EdgeInsets.all(16),
-              title: Text(
-                product.device.name,
-                style: const TextStyle(
-                  fontWeight: FontWeight.bold,
-                  fontSize: 18,
-                ),
+              title: Row(
+                mainAxisAlignment: MainAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  const Icon(
+                    Icons.phone_iphone,
+                    size: 19,
+                  ),
+                  Text(
+                    product.device.name,
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w500,
+                      fontSize: 17,
+                    ),
+                  ),
+                ],
               ),
               subtitle: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  const Divider(
+                    thickness: 0.5,
+                    color: Colors.black,
+                  ),
                   const SizedBox(height: 4),
+                  Text('Açıklama: ${product.descriptions}'),
+                  Text('Satın Alım Fiyatı: ${product.purchasedPrice}'),
                   Text(
-                    'Açıklama: ${product.descriptions}',
-                    style: TextStyle(color: Colors.grey[700]),
+                    'Satış Fiyatı: ${product.estimatedSellingPrice}',
                   ),
                   Text(
-                    'Ödenen Tutar: ${product.purchasedPrice}',
-                    style: TextStyle(color: Colors.grey[700]),
-                  ),
-                  Text(
-                    'Tahmini Satış Fiyatı: ${product.estimatedSellingPrice}',
-                    style: TextStyle(color: Colors.grey[700]),
-                  ),
-                  Text(
-                    'Satın alma tarihi: ${product.dateOfPurchase}',
-                    style: TextStyle(color: Colors.grey[700]),
+                    'Satın Alma Tarihi: ${product.dateOfPurchase}',
                   ),
                 ],
               ),
@@ -123,7 +130,7 @@ class ProductCard extends StatelessWidget {
                   child: Stack(
                     children: [
                       CustomPaint(
-                        size: const Size(40, 40),
+                        size: const Size(50, 50),
                         painter: TrianglePainter(),
                       ),
                       const Positioned(
@@ -132,6 +139,7 @@ class ProductCard extends StatelessWidget {
                         child: Icon(
                           Icons.check_outlined,
                           color: Colors.white,
+                          size: 32.0,
                         ),
                       ),
                     ],

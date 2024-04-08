@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:telefoncum/constants/config.dart';
 
 class CustomBottomBar extends StatelessWidget {
   const CustomBottomBar({
@@ -26,7 +27,7 @@ class CustomBottomBar extends StatelessWidget {
       //unselectedFontSize: 12.0,
       //selectedFontSize: 13.0,
       //unselectedItemColor: Colors.white54,
-      //selectedItemColor: Colors.white,
+      selectedItemColor: ConfigConstant.primaryColor,
       onTap: (int index) => changeTab(index),
      // type: BottomNavigationBarType.fixed, // Ensures labels are always visible
     );

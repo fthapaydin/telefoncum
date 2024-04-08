@@ -7,6 +7,7 @@ import 'package:loader_overlay/loader_overlay.dart';
 import 'package:telefoncum/controllers/auth.dart';
 import 'package:telefoncum/screens/home.dart';
 import 'package:telefoncum/screens/login/login.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -18,8 +19,15 @@ void main() async {
 class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+
     return GetMaterialApp(
       debugShowCheckedModeBanner: false,
+      theme: ThemeData(
+        textTheme: GoogleFonts.poppinsTextTheme(textTheme).copyWith(
+          bodyMedium: GoogleFonts.ubuntu(textStyle: textTheme.bodyMedium),
+        ),
+      ),
       home: LoaderOverlay(
         useDefaultLoading: false,
         overlayWidgetBuilder: (_) {

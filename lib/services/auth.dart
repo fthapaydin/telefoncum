@@ -12,7 +12,6 @@ class AuthService {
   }
 
   Future<http.Response> getStats() async {
-    
     String token = await SharedPreferencesHelper.getString("token") ?? "";
     final response = await http.get(
       Uri.parse('${ConfigConstant.baseUrl}/product/stats'),
@@ -26,14 +25,14 @@ class AuthService {
     return response;
   }
 
-  Future<http.Response> register(
-    String email,
-    String name,
-    String surname,
-    String password,
-    String username,
-    String telephone,
-  ) async {
+  Future<http.Response> register({
+    required String email,
+    required String name,
+    required String surname,
+    required String password,
+    required String username,
+    required String telephone,
+  }) async {
     final response = await http.post(
       Uri.parse('${ConfigConstant.baseUrl}/oauth/register'),
       body: {

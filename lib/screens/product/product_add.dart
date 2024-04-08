@@ -85,7 +85,7 @@ class _ProductAddScreenState extends State<ProductAddScreen> {
                 _buildDivider(),
                 _buildTextField(purchasedPriceController, 'Satın Alım Fiyatı'),
                 _buildTextField(
-                    estimatedSellingPriceController, 'Tahmini Satış Fiyatı'),
+                    estimatedSellingPriceController, 'Satış Fiyatı'),
                 _buildTextField(descriptionsController, 'Açıklama'),
                 _buildTextField(accessoriesController, 'Aksesuarlar'),
                 _buildDateField(),

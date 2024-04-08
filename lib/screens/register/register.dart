@@ -34,14 +34,45 @@ class _RegisterScreenState extends State<RegisterScreen> {
         _phoneController.text.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
+          backgroundColor: Colors.deepOrange,
           dismissDirection: DismissDirection.up,
           behavior: SnackBarBehavior.floating,
           content: Text(
-              "Lütfen Email, Kullanıcı adı, Şifre, Ad, Soyad ve Telefon numarasını giriniz."),
+              "Email, Kullanıcı adı, Şifre, Ad, Soyad ve Telefon numarasını giriniz."),
           duration: Duration(seconds: 3),
         ),
       );
 
+      return;
+    }
+
+    if (!_emailController.text.isEmail) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          backgroundColor: Colors.deepOrange,
+          dismissDirection: DismissDirection.up,
+          behavior: SnackBarBehavior.floating,
+          content:
+              Text("Lütfen doğru formata sahip bir e-mail adresi giriniz."),
+          duration: Duration(seconds: 3),
+        ),
+      );
+
+      return;
+    }
+
+    if (!_phoneController.text.isPhoneNumber) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          backgroundColor: Colors.deepOrange,
+          dismissDirection: DismissDirection.up,
+          behavior: SnackBarBehavior.floating,
+          content: Text(
+            "Lütfen doğru formata sahip bir telefon numarası giriniz.",
+          ),
+          duration: Duration(seconds: 3),
+        ),
+      );
       return;
     }
 
@@ -54,7 +85,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
       _surnameController.text,
       _phoneController.text,
       context,
-    ).then((result) {
+    )
+        .then((result) {
       if (result['operation']) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
