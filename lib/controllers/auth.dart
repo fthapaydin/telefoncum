@@ -52,8 +52,9 @@ class AuthController extends GetxController {
     await SharedPreferencesHelper.remove("isLogin");
     await SharedPreferencesHelper.remove("user");
     await SharedPreferencesHelper.remove("token");
-    update();
     Get.off(() => LoginScreen());
+    Get.reset();
+    update();
   }
 
   Future<Map<String, dynamic>> login(
@@ -151,9 +152,9 @@ class AuthController extends GetxController {
     }
   }
 
-  Future<void> getStats() async {
+  Future<void> getStats(BuildContext context) async {
     try {
-      Get.context!.loaderOverlay.show();
+      context.loaderOverlay.show();
 
       final response = await _authService.getStats();
 
@@ -197,7 +198,7 @@ class AuthController extends GetxController {
     } catch (error) {
       print("user stats exception2: " + error.toString());
     } finally {
-      Get.context!.loaderOverlay.hide();
+      context.loaderOverlay.hide();
     }
   }
 }

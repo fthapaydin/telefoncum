@@ -1,11 +1,9 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
-import 'package:http/http.dart' as http;
 import 'package:get/get.dart';
 import 'package:infinite_scroll_pagination/infinite_scroll_pagination.dart';
 import 'package:intl/intl.dart';
 import 'package:loader_overlay/loader_overlay.dart';
-import 'package:telefoncum/constants/config.dart';
 import 'package:telefoncum/controllers/auth.dart';
 import 'package:telefoncum/models/brand.dart';
 import 'package:telefoncum/models/device.dart';

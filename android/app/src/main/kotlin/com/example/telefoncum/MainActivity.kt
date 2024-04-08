@@ -1,4 +1,4 @@
-package com.example.telefoncum
+package com.fatalsoft.telefon_defteri
 
 import io.flutter.embedding.android.FlutterActivity
 

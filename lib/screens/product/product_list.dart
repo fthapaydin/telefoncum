@@ -23,13 +23,14 @@ class _ProductListScrenState extends State<ProductListScren> {
   late TextEditingController searchController;
   final authController = Get.put(AuthController());
   final _productController = Get.put(ProductController());
-  ScrollController _scrollController = ScrollController();
+  final ScrollController _scrollController = ScrollController();
 
   @override
   void initState() {
     super.initState();
-    searchController = TextEditingController();
   }
+
+  
 
   @override
   Widget build(BuildContext context) {

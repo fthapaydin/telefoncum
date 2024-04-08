@@ -19,7 +19,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   @override
   void initState() {
     super.initState();
-    authController.getStats();
+    authController.getStats(context);
   }
 
   @override
