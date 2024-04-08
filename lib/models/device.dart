@@ -11,19 +11,18 @@ class Device {
   String battery;
   int? id;
 
-  Device({
-    required this.name,
-    required this.brand,
-    required this.os,
-    required this.processor,
-    required this.internalMemory,
-    required this.screenSize,
-    required this.ramMemory,
-    required this.backCamera,
-    required this.frontCamera,
-    required this.battery,
-    this.id
-  });
+  Device(
+      {required this.name,
+      required this.brand,
+      required this.os,
+      required this.processor,
+      required this.internalMemory,
+      required this.screenSize,
+      required this.ramMemory,
+      required this.backCamera,
+      required this.frontCamera,
+      required this.battery,
+      this.id});
 
   factory Device.fromJson(Map<String, dynamic> json) {
     return Device(
