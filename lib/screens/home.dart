@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
-import 'package:hexcolor/hexcolor.dart';
 import 'package:telefoncum/constants/config.dart';
 import 'package:telefoncum/controllers/auth.dart';
 import 'package:telefoncum/screens/product/product_add.dart';

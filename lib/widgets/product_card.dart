@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
 import 'package:get/get.dart';
 import 'package:hexcolor/hexcolor.dart';
-import 'package:telefoncum/constants/config.dart';
 import 'package:telefoncum/controllers/product.dart';
 import 'package:telefoncum/models/product.dart';
 import 'package:telefoncum/screens/product/product_detail.dart';

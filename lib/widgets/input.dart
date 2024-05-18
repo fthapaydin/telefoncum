@@ -9,18 +9,45 @@ class CustomInput extends StatefulWidget {
     this.isSecure = false,
     required this.icon,
     required this.controller,
+    this.togglePasswordView,
+    this.isPhone = false, // Yeni bir isPhone parametresi ekliyoruz
   });
+
   final String title;
   final Icon icon;
   final bool? isSecure;
   final String? placeHolder;
   final TextEditingController controller;
+  final VoidCallback? togglePasswordView;
+  final bool isPhone; // Yeni isPhone parametresi
 
   @override
   State<CustomInput> createState() => _CustomInputState();
 }
 
 class _CustomInputState extends State<CustomInput> {
+  bool _obscureText = true;
+  final FocusNode _focusNode = FocusNode();
+
+  @override
+  void initState() {
+    super.initState();
+    _focusNode.addListener(_handleFocusChange);
+  }
+
+  @override
+  void dispose() {
+    _focusNode.removeListener(_handleFocusChange);
+    _focusNode.dispose();
+    super.dispose();
+  }
+
+  void _handleFocusChange() {
+    if (widget.isPhone && _focusNode.hasFocus && widget.controller.text.isEmpty) {
+      widget.controller.text = '+90';
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Column(
@@ -49,7 +76,8 @@ class _CustomInputState extends State<CustomInput> {
           ),
           height: 50.0,
           child: TextField(
-            obscureText: widget.isSecure!,
+            focusNode: _focusNode,
+            obscureText: widget.isSecure! ? _obscureText : false,
             textAlignVertical: TextAlignVertical.top,
             controller: widget.controller,
             style: const TextStyle(
@@ -59,12 +87,29 @@ class _CustomInputState extends State<CustomInput> {
               border: InputBorder.none,
               contentPadding: const EdgeInsets.only(top: 12.0),
               prefixIcon: widget.icon,
+              suffixIcon: widget.isSecure!
+                  ? IconButton(
+                      icon: Icon(
+                        _obscureText ? Icons.visibility : Icons.visibility_off,
+                        color: Colors.black,
+                      ),
+                      onPressed: () {
+                        setState(() {
+                          _obscureText = !_obscureText;
+                        });
+                        if (widget.togglePasswordView != null) {
+                          widget.togglePasswordView!();
+                        }
+                      },
+                    )
+                  : null,
               hintText:
                   widget.placeHolder == '' ? widget.title : widget.placeHolder,
               hintStyle: const TextStyle(
                 color: Colors.black26,
               ),
             ),
+            keyboardType: widget.isPhone ? TextInputType.phone : TextInputType.text,
           ),
         ),
       ],

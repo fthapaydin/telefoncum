@@ -21,14 +21,22 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _usernameController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
+  final TextEditingController _confirmPasswordController = TextEditingController();
   final TextEditingController _nameController = TextEditingController();
   final TextEditingController _surnameController = TextEditingController();
   final TextEditingController _phoneController = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    _phoneController.text = '+90';
+  }
 
   void handleRegister() async {
     if (_emailController.text.isEmpty ||
         _usernameController.text.isEmpty ||
         _passwordController.text.isEmpty ||
+        _confirmPasswordController.text.isEmpty ||
         _nameController.text.isEmpty ||
         _surnameController.text.isEmpty ||
         _phoneController.text.isEmpty) {
@@ -42,7 +50,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
           duration: Duration(seconds: 3),
         ),
       );
-
       return;
     }
 
@@ -57,7 +64,20 @@ class _RegisterScreenState extends State<RegisterScreen> {
           duration: Duration(seconds: 3),
         ),
       );
+      return;
+    }
 
+    if (_passwordController.text != _confirmPasswordController.text) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          backgroundColor: Colors.deepOrange,
+          dismissDirection: DismissDirection.up,
+          behavior: SnackBarBehavior.floating,
+          content:
+              Text("Şifreler uyuşmuyor. Lütfen aynı şifreyi girdiğinizden emin olun."),
+          duration: Duration(seconds: 3),
+        ),
+      );
       return;
     }
 
@@ -100,7 +120,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
         Navigator.pushAndRemoveUntil(
           context,
           MaterialPageRoute(
-            builder: (context) => LoginScreen(),
+            builder: (context) => LoginScreen(
+              initialUsername: _usernameController.text,
+            ),
           ),
           (route) => false,
         );
@@ -199,6 +221,17 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         ),
                         controller: _passwordController,
                       ),
+                      const SizedBox(height: 25.0,),
+                      CustomInput(
+                        title: 'Şifre Onay*',
+                        isSecure: true,
+                        icon: Icon(
+                          Icons.lock,
+                          size: 20.0,
+                          color: HexColor("#000000"),
+                        ),
+                        controller: _confirmPasswordController,
+                      ),
                       const SizedBox(height: 25.0),
                       CustomInput(
                         title: 'Ad*',
@@ -222,11 +255,12 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       const SizedBox(height: 25.0),
                       CustomInput(
                         title: 'Telefon Numarası*',
+                        isPhone: true,
                         isSecure: false,
                         icon: Icon(
-                          Icons.lock,
+                          Icons.phone,
                           size: 20.0,
-                          color: HexColor("#000000"),
+                          color: HexColor("000000"),
                         ),
                         controller: _phoneController,
                       ),

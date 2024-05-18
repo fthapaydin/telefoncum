@@ -9,16 +9,23 @@ import 'package:telefoncum/widgets/button.dart';
 import 'package:telefoncum/widgets/input.dart';
 
 class LoginScreen extends StatefulWidget {
-  LoginScreen({super.key});
+  final String initialUsername;
+  LoginScreen({super.key, this.initialUsername = ''});
 
   @override
   State<LoginScreen> createState() => _LoginScreenState();
 }
 
 class _LoginScreenState extends State<LoginScreen> {
-  final TextEditingController _usernameController = TextEditingController();
+  late TextEditingController _usernameController;
   final TextEditingController _passwordController = TextEditingController();
   final AuthController _authController = AuthController();
+
+  @override
+  void initState() {
+    super.initState();
+    _usernameController = TextEditingController(text: widget.initialUsername);
+  }
 
   void checkLogin() async {
     if (_usernameController.text.isEmpty || _passwordController.text.isEmpty) {
@@ -41,7 +48,7 @@ class _LoginScreenState extends State<LoginScreen> {
         Navigator.pushAndRemoveUntil(
           context,
           MaterialPageRoute(
-            builder: (context) =>  const HomeScreen(),
+            builder: (context) => const HomeScreen(),
           ),
           (route) => false,
         );
@@ -124,12 +131,11 @@ class _LoginScreenState extends State<LoginScreen> {
                         icon: Icon(
                           Icons.lock,
                           size: 20.0,
-                          color: HexColor("#000000"),
+                          color: HexColor("000000"),
                         ),
                         controller: _passwordController,
                       ),
                       const SizedBox(height: 5.0),
-                      // _buildForgotPassword(),
                       CustomButton(
                         text: "Giriş Yap",
                         onClick: checkLogin,
@@ -146,23 +152,6 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 
-  Widget _buildForgotPassword() {
-    return Container(
-      alignment: Alignment.centerRight,
-      child: TextButton(
-        onPressed: () => {},
-        child: const Text(
-          'Şifremi unuttum!',
-          style: TextStyle(
-            color: Colors.white,
-            fontWeight: FontWeight.bold,
-            fontFamily: 'OpenSans',
-          ),
-        ),
-      ),
-    );
-  }
-
   Widget _buildSignUp(BuildContext context) {
     return OutlinedButton(
       style: OutlinedButton.styleFrom(side: BorderSide.none),
@@ -170,7 +159,7 @@ class _LoginScreenState extends State<LoginScreen> {
         Navigator.push(
           context,
           MaterialPageRoute(
-            builder: (context) =>  RegisterScreen(),
+            builder: (context) => RegisterScreen(),
           ),
         );
       },
