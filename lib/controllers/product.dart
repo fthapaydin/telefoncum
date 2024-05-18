@@ -1,4 +1,5 @@
 import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:infinite_scroll_pagination/infinite_scroll_pagination.dart';
@@ -16,6 +17,8 @@ import 'package:telefoncum/widgets/snackbar.dart';
 class ProductController extends GetxController {
   final ProductService _productService = ProductService();
   static const _pageSize = 10;
+  double? _minPrice;
+  double? _maxPrice;
 
   final authController = Get.put(AuthController());
 
@@ -550,28 +553,29 @@ class ProductController extends GetxController {
     }
   }
 
-  Future<List<Product>> _getItems({
-    required int page,
-    bool? isSelled,
-  }) async {
-    final response =
-        await _productService.fetchProduct(page: page, isSelled: isSelled);
+ Future<List<Product>> _getItems({required int page, bool? isSelled}) async {
+    final response = await _productService.fetchProduct(page: page, isSelled: isSelled);
     if (response.statusCode == 200) {
       var responseData = json.decode(response.body);
       if (responseData['success'] == 1) {
         List<Product> items = (responseData['data'] as List)
             .map((item) => Product.fromJson(item))
-            .toList();
-        print("product $items");
+            .where((item) {
+          final minPrice = _minPrice ?? double.negativeInfinity;
+          final maxPrice = _maxPrice ?? double.infinity;
+          double purchasedPrice = double.tryParse(item.purchasedPrice) ?? 0.0;
+          return purchasedPrice > minPrice && purchasedPrice <= maxPrice;
+        }).toList();
         return items;
-      } else {
-        throw Exception(
-            'Failed to load products. Response Code: ${response.statusCode}');
       }
-    } else {
-      throw Exception(
-          'Failed to load products. Response Code: ${response.statusCode}');
     }
+    return [];
+  }
+
+  Future<void> filterProducts(double? minPrice, double? maxPrice) async {
+    _minPrice = minPrice;
+    _maxPrice = maxPrice;
+    await refreshProducts();
   }
 
   Future<void> refreshSoldProducts() async {

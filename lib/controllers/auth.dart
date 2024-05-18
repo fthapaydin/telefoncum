@@ -2,7 +2,6 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:loader_overlay/loader_overlay.dart';
 import 'package:telefoncum/helper/lib/helper/shared_preferences_helper.dart';
 import 'package:telefoncum/models/user.dart';
 import 'package:telefoncum/screens/login/login.dart';
@@ -64,7 +63,7 @@ class AuthController extends GetxController {
     BuildContext context,
   ) async {
     try {
-      context.loaderOverlay.show();
+     // context.loaderOverlay.show();
       final res = await _authService.login(username, password);
 
       if (res.statusCode == 200) {
@@ -102,7 +101,7 @@ class AuthController extends GetxController {
       print("login error exception : ${e.toString()}");
       return {'operation': false, 'message': 'Bir hata oluştu'};
     } finally {
-      context.loaderOverlay.hide();
+   //   context.loaderOverlay.hide();
     }
   }
 
@@ -116,7 +115,7 @@ class AuthController extends GetxController {
     BuildContext context,
   ) async {
     try {
-      context.loaderOverlay.show();
+      //context.loaderOverlay.show();
 
       final res = await _authService.register(
         email: email,
@@ -149,13 +148,13 @@ class AuthController extends GetxController {
       print("login error exception : ${e.toString()}");
       return {'operation': false, 'message': 'Bir hata oluştu'};
     } finally {
-      context.loaderOverlay.hide();
+     // context.loaderOverlay.hide();
     }
   }
 
   Future<void> getStats(BuildContext context) async {
     try {
-      context.loaderOverlay.show();
+     // context.loaderOverlay.show();
 
       final response = await _authService.getStats();
 
@@ -199,7 +198,7 @@ class AuthController extends GetxController {
     } catch (error) {
       print("user stats exception2: " + error.toString());
     } finally {
-      context.loaderOverlay.hide();
+     // context.loaderOverlay.hide();
     }
   }
 }

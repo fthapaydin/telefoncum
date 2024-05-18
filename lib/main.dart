@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:telefoncum/screens/login/login.dart';
 
-import 'screens/instructions/onboarding_screen.dart';
 import 'screens/home.dart';
+import 'screens/instructions/onboarding_screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
