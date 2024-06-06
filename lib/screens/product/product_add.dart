@@ -22,7 +22,7 @@ class _ProductAddScreenState extends State<ProductAddScreen> {
   TextEditingController descriptionsController = TextEditingController();
   TextEditingController purchasedPriceController = TextEditingController();
   TextEditingController estimatedSellingPriceController =
-      TextEditingController();
+  TextEditingController();
   TextEditingController accessoriesController = TextEditingController();
   TextEditingController warrantyController = TextEditingController();
   TextEditingController dateOfPurchaseController = TextEditingController();
@@ -139,7 +139,7 @@ class _ProductAddScreenState extends State<ProductAddScreen> {
         child: ElevatedButton(
           style: ButtonStyle(
             backgroundColor: MaterialStateColor.resolveWith(
-              (states) {
+                  (states) {
                 return Colors.green;
               },
             ),
@@ -224,7 +224,7 @@ class _ProductAddScreenState extends State<ProductAddScreen> {
           focusedBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(5.0), // Kenar yarıçapı
             borderSide:
-                BorderSide(color: Colors.blue), // Aktif durum kenar rengi
+            BorderSide(color: Colors.blue), // Aktif durum kenar rengi
           ),
         ),
       ),
@@ -303,15 +303,15 @@ class _ProductAddScreenState extends State<ProductAddScreen> {
                   brand.name,
                   style: TextStyle(
                     fontWeight: _productController.selectedBrand.value?.name ==
-                            brand.name
+                        brand.name
                         ? FontWeight.bold
                         : FontWeight.normal,
                   ),
                 ),
                 _productController.selectedBrand.value?.name == brand.name
                     ? const Icon(
-                        Icons.check,
-                      )
+                  Icons.check,
+                )
                     : Text(brand.deviceCount)
               ],
             ),
@@ -364,10 +364,10 @@ class _ProductAddScreenState extends State<ProductAddScreen> {
                     device.name,
                     style: TextStyle(
                       fontWeight:
-                          _productController.selectedDevice.value?.name ==
-                                  device.name
-                              ? FontWeight.bold
-                              : FontWeight.normal,
+                      _productController.selectedDevice.value?.name ==
+                          device.name
+                          ? FontWeight.bold
+                          : FontWeight.normal,
                     ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,

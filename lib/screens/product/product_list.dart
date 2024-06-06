@@ -61,12 +61,13 @@ class _ProductListScrenState extends State<ProductListScren> {
               ],
             ),
           ),
-          if (_isFilterCardVisible)
+        /*  if (_isFilterCardVisible)
             FilterCard(
               onApplyFilter: (minPrice, maxPrice) {
                 _productController.filterProducts(minPrice, maxPrice);
               },
             ),
+          */
           Expanded(
             child: RefreshIndicator(
               color: HexColor("#212121"),
