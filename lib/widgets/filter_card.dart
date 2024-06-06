@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 class FilterCard extends StatelessWidget {
-  final Function(double?, double?) onApplyFilter;
+  final Function(double?, double?, String?, String?) onApplyFilter;
 
   const FilterCard({Key? key, required this.onApplyFilter}) : super(key: key);
 
@@ -9,6 +9,8 @@ class FilterCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final TextEditingController _minPriceController = TextEditingController();
     final TextEditingController _maxPriceController = TextEditingController();
+    final TextEditingController _brandController = TextEditingController();
+    String? _selectedStatus;
 
     return Card(
       margin: const EdgeInsets.all(16.0),
@@ -17,7 +19,7 @@ class FilterCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-           const Text(
+            const Text(
               'Filter Products',
               style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
@@ -28,15 +30,31 @@ class FilterCard extends StatelessWidget {
             ),
             TextField(
               controller: _maxPriceController,
-              decoration:const InputDecoration(labelText: 'Maximum Price'),
+              decoration: const InputDecoration(labelText: 'Maximum Price'),
               keyboardType: TextInputType.number,
+            ),
+            DropdownButtonFormField<String>(
+              decoration: const InputDecoration(labelText: 'Status'),
+              value: _selectedStatus,
+              items: [
+                DropdownMenuItem(value: null, child: Text('Any')),
+                DropdownMenuItem(value: 'sold', child: Text('Sold')),
+                DropdownMenuItem(value: 'available', child: Text('Available')),
+              ],
+              onChanged: (value) {
+                _selectedStatus = value;
+              },
+            ),
+            TextField(
+              controller: _brandController,
+              decoration: InputDecoration(labelText: 'Brand'),
             ),
             const SizedBox(height: 16),
             ElevatedButton(
               onPressed: () {
                 final minPrice = double.tryParse(_minPriceController.text);
                 final maxPrice = double.tryParse(_maxPriceController.text);
-                onApplyFilter(minPrice, maxPrice);
+                onApplyFilter(minPrice, maxPrice, _selectedStatus, _brandController.text);
               },
               child: const Text('Apply Filter'),
             ),
