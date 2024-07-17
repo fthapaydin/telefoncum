@@ -5,19 +5,18 @@ import 'package:infinite_scroll_pagination/infinite_scroll_pagination.dart';
 import 'package:telefoncum/controllers/auth.dart';
 import 'package:telefoncum/controllers/product.dart';
 import 'package:telefoncum/models/product.dart';
-import 'package:telefoncum/widgets/filter_card.dart';
 import 'package:telefoncum/widgets/loading.dart';
 import 'package:telefoncum/widgets/no_data.dart';
 import 'package:telefoncum/widgets/product_card.dart';
 
-class ProductListScren extends StatefulWidget {
-  const ProductListScren({super.key});
+class ProductListScreen extends StatefulWidget {
+  const ProductListScreen({super.key});
 
   @override
-  _ProductListScrenState createState() => _ProductListScrenState();
+  _ProductListScreenState createState() => _ProductListScreenState();
 }
 
-class _ProductListScrenState extends State<ProductListScren> {
+class _ProductListScreenState extends State<ProductListScreen> {
   final authController = Get.put(AuthController());
   final _productController = Get.put(ProductController());
   final ScrollController _scrollController = ScrollController();
@@ -61,14 +60,14 @@ class _ProductListScrenState extends State<ProductListScren> {
               ],
             ),
           ),
-        /*  if (_isFilterCardVisible)
+         /* if (_isFilterCardVisible)
             FilterCard(
-              onApplyFilter: (minPrice, maxPrice) {
-                _productController.filterProducts(minPrice, maxPrice);
+              onApplyFilter: (minPrice, maxPrice, selectedBrand, soldStatus) {
+                _productController.filterProducts(minPrice, maxPrice, selectedBrand, soldStatus);
               },
             ),
-          */
-          Expanded(
+          
+          */Expanded(
             child: RefreshIndicator(
               color: HexColor("#212121"),
               onRefresh: () async {

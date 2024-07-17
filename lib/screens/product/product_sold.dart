@@ -5,7 +5,6 @@ import 'package:infinite_scroll_pagination/infinite_scroll_pagination.dart';
 import 'package:telefoncum/controllers/auth.dart';
 import 'package:telefoncum/controllers/product.dart';
 import 'package:telefoncum/models/product.dart';
-import 'package:telefoncum/widgets/filter_card.dart';
 import 'package:telefoncum/widgets/loading.dart';
 import 'package:telefoncum/widgets/no_data.dart';
 import 'package:telefoncum/widgets/product_card.dart';

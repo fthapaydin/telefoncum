@@ -1,16 +1,19 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'package:telefoncum/controllers/product.dart';
 
 class FilterCard extends StatelessWidget {
-  final Function(double?, double?, String?, String?) onApplyFilter;
+  final Function(double?, double?, String?, bool?) onApplyFilter;
+  final _productController = Get.find<ProductController>();
 
-  const FilterCard({Key? key, required this.onApplyFilter}) : super(key: key);
+  FilterCard({Key? key, required this.onApplyFilter}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
     final TextEditingController _minPriceController = TextEditingController();
     final TextEditingController _maxPriceController = TextEditingController();
-    final TextEditingController _brandController = TextEditingController();
-    String? _selectedStatus;
+    bool? _soldStatus;
+    String? _selectedBrand;
 
     return Card(
       margin: const EdgeInsets.all(16.0),
@@ -33,28 +36,40 @@ class FilterCard extends StatelessWidget {
               decoration: const InputDecoration(labelText: 'Maximum Price'),
               keyboardType: TextInputType.number,
             ),
-            DropdownButtonFormField<String>(
-              decoration: const InputDecoration(labelText: 'Status'),
-              value: _selectedStatus,
-              items: [
-                DropdownMenuItem(value: null, child: Text('Any')),
-                DropdownMenuItem(value: 'sold', child: Text('Sold')),
-                DropdownMenuItem(value: 'available', child: Text('Available')),
-              ],
-              onChanged: (value) {
-                _selectedStatus = value;
+            const SizedBox(height: 16),
+            DropdownButton<String>(
+              hint: const Text('Select Brand'),
+              value: _selectedBrand,
+              onChanged: (String? newValue) {
+                _selectedBrand = newValue;
               },
+              items: _productController.brands.map<DropdownMenuItem<String>>((brand) {
+                return DropdownMenuItem<String>(
+                  value: brand.name,
+                  child: Text(brand.name),
+                );
+              }).toList(),
             ),
-            TextField(
-              controller: _brandController,
-              decoration: InputDecoration(labelText: 'Brand'),
+            const SizedBox(height: 16),
+            DropdownButton<bool>(
+              hint: const Text('Sold Status'),
+              value: _soldStatus,
+              onChanged: (bool? newValue) {
+                _soldStatus = newValue;
+              },
+              items: <bool>[true, false].map<DropdownMenuItem<bool>>((bool value) {
+                return DropdownMenuItem<bool>(
+                  value: value,
+                  child: Text(value ? 'Sold' : 'Unsold'),
+                );
+              }).toList(),
             ),
             const SizedBox(height: 16),
             ElevatedButton(
               onPressed: () {
                 final minPrice = double.tryParse(_minPriceController.text);
                 final maxPrice = double.tryParse(_maxPriceController.text);
-                onApplyFilter(minPrice, maxPrice, _selectedStatus, _brandController.text);
+                onApplyFilter(minPrice, maxPrice, _selectedBrand, _soldStatus);
               },
               child: const Text('Apply Filter'),
             ),

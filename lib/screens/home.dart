@@ -30,7 +30,7 @@ class _HomeScreenState extends State<HomeScreen>
   final List<TabItem> _tabs = [
     TabItem(
       title: "Cihazlar",
-      content: const ProductListScren(),
+      content: const ProductListScreen(),
       icon: const Icon(Icons.store_mall_directory_outlined),
     ),
     TabItem(
