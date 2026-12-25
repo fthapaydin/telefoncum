@@ -69,6 +69,7 @@ class Alan extends StatelessWidget {
     this.otomatikOdak = false,
     this.son,
     this.bitti = TextInputAction.next,
+    this.sifreli = false,
   });
 
   final String ad;
@@ -88,6 +89,9 @@ class Alan extends StatelessWidget {
   final bool otomatikOdak;
   final Widget? son;
   final TextInputAction bitti;
+
+  /// Yazılan nokta olarak görünür; klavye öğrenmez ve önermez.
+  final bool sifreli;
 
   @override
   Widget build(BuildContext context) => Column(
@@ -111,6 +115,9 @@ class Alan extends StatelessWidget {
           textInputAction: satir > 1 ? null : bitti,
           textCapitalization: buyukHarf,
           maxLines: satir,
+          obscureText: sifreli,
+          autocorrect: !sifreli,
+          enableSuggestions: !sifreli,
           minLines: satir > 1 ? 2 : null,
           inputFormatters: [
             if (para) const ParaBicimi(),

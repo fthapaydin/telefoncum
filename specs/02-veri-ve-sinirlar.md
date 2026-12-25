@@ -71,6 +71,24 @@ Kayıtlar telefonda SQLite'ta durur (`lib/data/depo.dart`) ve açılışta belle
 
 Firestore'un kendi kopyası yerine SQLite seçildi, çünkü reddedilen kaydı saklayıp telefoncuya göstermek (H-4) ancak kayıt bizim elimizdeyken güvenilir oluyor. Bilgisayarda 5.000 cihaz bir saniyenin altında açılıyor, telefonda ölçülmedi.
 
+### Yedek dosyası
+
+`.telraf` uzantılı tek dosyadır (`lib/data/yedek.dart`). İçinde bütün kayıtlar, kimlik bilgisi, imza ve cihaz fotoğrafları vardır; tutanak PDF'i bunlardan yeniden üretilir. Yarım kalan alış yedeğe girmez.
+
+- **Şifre:** 8-64 karakter. Anahtar şifreden Argon2id ile (19 MiB, 2 tur) üretilir, dosya ChaCha20-Poly1305 ile şifrelenir. Dosya kesilir, değiştirilir veya parçaları yer değiştirirse açılmaz.
+- **Şifresiz görünen tek şey** dosyanın Telraf yedeği olduğu ve biçim numarasıdır. Dükkânın adı ve tarih de şifrelidir.
+
+Geri yüklerken:
+
+| Durum | Ne olur? |
+|---|---|
+| Aynı kayıt telefonda var | Telefondaki kalır |
+| Aynı IMEI telefonda başka kayıtla stokta | Yedekteki alınmaz, hangisi olduğu yazılır |
+| Kayıt var ama kimlik bilgisi veya imza yok | Yedekten tamamlanır |
+| Cihazın telefonda hiç fotoğrafı yok | Yedekteki fotoğraflar eklenir |
+| Toplam, hesap sınırını aşıyor | Hiçbir şey yüklenmez |
+| Örnek dükkânın yedeği gerçek dükkânda (veya tersi) | Yüklenmez |
+
 ## 5. Ücretsiz kotaya sığma
 
 Kota bütün dükkânların ortak malıdır: günde 50.000 okuma, 20.000 yazma, toplam 1 GiB, ayda 10 GiB çıkış.

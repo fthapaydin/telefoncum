@@ -9,6 +9,7 @@ import '../../data/ornek_dukkan.dart';
 import '../ortak/alanlar.dart';
 import '../ortak/kapsam.dart';
 import '../ortak/parcalar.dart';
+import 'yedek_sayfasi.dart';
 
 class DukkanimSayfasi extends StatelessWidget {
   const DukkanimSayfasi({super.key});
@@ -55,6 +56,16 @@ class DukkanimSayfasi extends StatelessWidget {
           if (!gizli)
             Bolum(
               children: [
+                AdDeger(
+                  'Yedek',
+                  switch (k.ayarlar.sonYedek) {
+                    null => 'Alınmadı',
+                    final t => kacGun(t, d.saat()),
+                  },
+                  alt: 'Şifreli dosya ve geri yükleme',
+                  dokun: () => git(context, const YedekSayfasi()),
+                ),
+                const Divider(),
                 AdDeger(
                   'Çöp kutusu',
                   '${d.cop.length}',

@@ -157,7 +157,8 @@ Bir aşama bitmeden sonrakine geçilmez. Kodlar [01-urun.md](specs/01-urun.md) v
 **Bitti sayılır:** Satılan telefon 1 dakikada kalkar. Sayfanın verisinde gizli bilgi yoktur.
 
 ### Aşama 5: Yayına hazırlık (H-6 – H-8, O-2 – O-6, G-13, G-16)
-- [ ] Uygulama kilidi, yedek, geri yükleme, tablo, hesap silme, abonelik.
+- [x] Yedek, geri yükleme, aylık tablo. Eşitleme bağlanınca geri yüklenen kayıtlar gönderme sırasına da girmeli; şu an yalnızca telefona yazılıyor.
+- [ ] Uygulama kilidi, hesap silme, abonelik.
 - [ ] Gizlilik politikası, KVKK metni, hesap silme sayfası.
 - [ ] Barkod okuyucu (Google ML Kit) kamera görüntüsünü telefonda işler ama Google'a kullanım ölçümü gönderebilir. Play'in veri güvenliği formuna yazılır veya kapatılır.
 - [ ] Yükleme anahtarı sıfırlanır, yenisi iki ayrı yerde saklanır.

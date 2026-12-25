@@ -13,6 +13,7 @@ class Ayarlar extends ChangeNotifier {
   static const _musteri = 'musteri_yanimda';
   static const _taslak = 'alis_taslagi';
   static const _foto = 'foto_hedef';
+  static const _yedek = 'son_yedek';
   final SharedPreferences _p;
 
   bool _musteriYanimda;
@@ -31,6 +32,15 @@ class Ayarlar extends ChangeNotifier {
   String? get fotoHedef => _p.getString(_foto);
   Future<void> fotoHedefYaz(String? cihazId) =>
       cihazId == null ? _p.remove(_foto) : _p.setString(_foto, cihazId);
+
+  DateTime? get sonYedek => switch (_p.getInt(_yedek)) {
+    final t? => DateTime.fromMillisecondsSinceEpoch(t),
+    null => null,
+  };
+  Future<void> sonYedekYaz(DateTime t) async {
+    await _p.setInt(_yedek, t.millisecondsSinceEpoch);
+    notifyListeners();
+  }
 
   AlisTaslagi? get taslak {
     final s = _p.getString(_taslak);

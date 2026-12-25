@@ -70,9 +70,9 @@ Durum: ⬜ yapılmadı · 🟡 kodu var, denenmedi · ✅ yapıldı ve testi ge�
 | Kod | Gereksinim | Kabul kriteri | Durum |
 |---|---|---|---|
 | O-1 | Aylık özet | Alış, satış, masraf, net kâr, stoktaki para, alacak. Her sayıya dokununca hangi kayıtlardan çıktığı görünür | ✅ |
-| O-2 | Yedek dosyası | Bütün kayıtlar ve tutanaklar tek dosyada, kullanıcının seçtiği yere kaydedilir. Şifre istenir. Son yedeğin tarihi görünür | ⬜ |
-| O-3 | Geri yükleme | Yedek yeni telefonda açılır. Var olan kayıt ikinci kez eklenmez | ⬜ |
-| O-4 | Tablo çıktısı | Seçilen ay CSV olarak alınır, muhasebeciye gönderilebilir | ⬜ |
+| O-2 | Yedek dosyası | Bütün kayıtlar ve tutanaklar tek dosyada, kullanıcının seçtiği yere kaydedilir. Şifre istenir. Son yedeğin tarihi görünür | ✅ |
+| O-3 | Geri yükleme | Yedek yeni telefonda açılır. Var olan kayıt ikinci kez eklenmez ve değişmez. Yüklemeden önce yedeğin dükkânı, tarihi ve kayıt sayısı görünür. Yarıda kalırsa hiçbir şey eklenmez | ✅ |
+| O-4 | Tablo çıktısı | Seçilen ayın alış ve satışları CSV olarak alınır, muhasebeciye gönderilebilir. Türkçe Excel'de çift tıklayınca sütunlara ayrılır | ✅ |
 | O-5 | Ücretsiz sınır | Stokta aynı anda 15 cihaz. Sınır dolunca eski kayıtlar görülür, düzenlenir ve satılır; yalnızca yeni alış durur | ⬜ |
 | O-6 | Abonelik | Google Play ile alınır. Bitince hiçbir kayıt silinmez | ⬜ |
 

@@ -154,6 +154,15 @@ class Depo {
     );
   }
 
+  Future<List<String>> gizliCihazlar() async => [
+    for (final r in await _db.query('gizli', columns: ['cihazId']))
+      r['cihazId']! as String,
+  ];
+
+  /// Yedekten gelenler tek seferde yazılır; [is_] hata verirse hiçbiri kalmaz.
+  Future<void> geriYukle(Future<void> Function(GeriYazici) is_) =>
+      _db.transaction((tx) => is_(GeriYazici._(tx)));
+
   /// Çöp kutusunda süresi dolan cihazı, gizli bilgisini ve fotoğraflarını
   /// kalıcı siler.
   Future<void> cihazSil(Iterable<String> idler) => _db.transaction((tx) async {
@@ -171,4 +180,40 @@ class Depo {
   });
 
   Future<void> kapat() => _db.close();
+}
+
+/// Yalnızca olmayanı ekler. Yazdıysa `true` döner.
+class GeriYazici {
+  GeriYazici._(this._tx);
+  final Transaction _tx;
+
+  Future<bool> kayit(Kayit k) =>
+      _ekle('kayit', {'tur': k.tur.name, 'id': k.id, 'json': jsonEncode(k.json)}, {
+        'tur': k.tur.name,
+        'id': k.id,
+      });
+
+  Future<bool> gizli(String cihazId, Gizli g) => _ekle(
+    'gizli',
+    {'cihazId': cihazId, 'kimlikNo': g.kimlikNo, 'kimlikFoto': g.kimlikFoto, 'imza': g.imza},
+    {'cihazId': cihazId},
+  );
+
+  Future<bool> foto(String id, String cihazId, int sira, HazirFoto f) => _ekle(
+    'foto',
+    {'id': id, 'cihazId': cihazId, 'sira': sira, 'kucuk': f.kucuk, 'buyuk': f.buyuk},
+    {'id': id},
+  );
+
+  Future<bool> _ekle(String tablo, Json satir, Map<String, String> anahtar) async {
+    final var_ = await _tx.query(
+      tablo,
+      columns: [anahtar.keys.last],
+      where: anahtar.keys.map((k) => '$k = ?').join(' AND '),
+      whereArgs: anahtar.values.toList(),
+    );
+    if (var_.isNotEmpty) return false;
+    await _tx.insert(tablo, satir);
+    return true;
+  }
 }

@@ -3,8 +3,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/bicim.dart';
 import '../../core/tema.dart';
+import '../../data/tablo.dart';
 import '../../domain/hesap.dart';
 import '../../domain/kayitlar.dart';
+import '../ortak/dosya.dart';
 import '../ortak/kapsam.dart';
 import '../ortak/parcalar.dart';
 import '../stok/cihaz_sayfasi.dart';
@@ -344,6 +346,20 @@ class AySayfasi extends StatelessWidget {
                         ]
                       : [AdDeger('Alışa verilen', para(o.alisToplam), stil: Yazi.baslik)],
                 ),
+                if (kayitlar.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 20),
+                    child: OutlinedButton.icon(
+                      icon: const Icon(Icons.table_chart_outlined, size: 20),
+                      label: const Text('Excel tablosu olarak gönder'),
+                      onPressed: () => dosyaPaylas(
+                        context,
+                        '${satis ? 'satislar' : 'alislar'}-${ayKodu(ay)}.csv',
+                        'text/csv',
+                        csvYaz(cihazTablosu(kayitlar)),
+                      ),
+                    ),
+                  ),
                 Bolum(
                   children: kayitlar.isEmpty
                       ? [BosHal(yazi: satis ? 'Bu ay satış yok.' : 'Bu ay alış yok.')]

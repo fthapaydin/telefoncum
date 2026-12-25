@@ -34,6 +34,22 @@ void main() {
     await cek(t, '5_stok_musteri');
   });
 
+  testWidgets('yedek ve aylık tablo', (t) async {
+    await baslat(t);
+    await t.tap(find.textContaining(RegExp(r'^\d+ satış$')));
+    await cek(t, '13_ay');
+    Navigator.pop(t.element(find.text('Net kâr')));
+    await t.pumpAndSettle();
+    await t.tap(sekmeDugmesi('Dükkânım'));
+    await t.pumpAndSettle();
+    await bas(t, find.text('Yedek'));
+    await cek(t, '13_yedek');
+    await t.tap(find.widgetWithText(FilledButton, 'Yedek al'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Yedeği hazırla'));
+    await cek(t, '13_sifre');
+  });
+
   testWidgets('cihaz ve satış', (t) async {
     await baslat(t);
     await t.tap(sekmeDugmesi('Stok'));

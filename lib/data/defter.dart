@@ -73,6 +73,8 @@ class Defter extends ChangeNotifier {
       _hareketler.values.where((h) => h.kisiId == kisiId).toList()
         ..sort((a, b) => b.tarih.compareTo(a.tarih));
 
+  int get hareketSayisi => _hareketler.length;
+
   int kalan(String kisiId) => kalanBorc(hareketleri(kisiId));
 
   bool terslendi(Hareket h) => _hareketler.values.any((x) => x.tersi == h.id);
@@ -125,6 +127,12 @@ class Defter extends ChangeNotifier {
     } finally {
       bitti.complete();
     }
+  }
+
+  /// Yedek alma ve yükleme; bitene kadar başka kayıt yazılmaz.
+  Future<T> kilitli<T>(Future<T> Function(Depo) is_) async {
+    await _fotoBekle();
+    return _sirayla(() => is_(_depo));
   }
 
   Future<void> _yaz(
