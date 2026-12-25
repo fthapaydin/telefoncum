@@ -73,7 +73,7 @@ Hindistan, Endonezya, Bangladeş, Meksika ve Türkiye'deki benzer uygulamaların
 | Ad ve logo | Telraf (tel + raf). Logo `tasarim/logo.svg`: rafta üç telefon. Paket adı değişmez | Kullanıcı seçti (25.12.2026). Marka tescili (TÜRKPATENT) yayından önce aranacak |
 | Mağaza | "Telefon Defteri" kaydı Telraf adıyla güncellenir, silinmez. Paket adı `com.fatalsoft.telefon_defteri` | Hesapta duruyor, yorumları kalır |
 | Kod | Baştan yazılır. `fthapaydin/telefoncum` deposunda `v2` dalı | Eski kod ölü sunucuya bağlı |
-| Platform | Flutter. Android ve web aynı koddan; iPhone sonra | Kullanıcı web istedi (25.12.2026), denemede aynı kod tarayıcıda çalıştı |
+| Platform | Telefon Flutter (Android, iPhone sonra). Web paneli React, `panel/` klasöründe | Kullanıcı kararı (25.12.2026). Panel tarayıcıda çok daha hafif açılıyor |
 | Altyapı | Firebase, kart istemeyen plan. Deneme ve yayın için iki ayrı proje | Bütçe sıfır |
 | Giriş | Yalnızca Google hesabı | Şifre unutma ve şifre çalma derdi yok. SMS ile giriş kartlı plan istiyor |
 | Fotoğraf | Telefonda cihaz başına 6. Vitrinde ilan başına bir küçük fotoğraf, veritabanında | Firebase'in dosya deposu kart istiyor |
@@ -138,10 +138,9 @@ Bir aşama bitmeden sonrakine geçilmez. Kodlar [01-urun.md](specs/01-urun.md) v
 **Bitti sayılır:** Başka hesap hiçbir yoldan veri okuyamaz. Uçak modunda girilen 20 kayıt eksiksiz gider. 5.000 cihazlı hesapta liste 1 saniyede açılır.
 
 ### Aşama 2b: Web sürümü (W) ← kullanıcı istedi
-- [x] Aynı kod tarayıcıda denendi, çalışıyor.
-- [ ] Bilgisayar düzeni, örnek dükkânla.
+- [x] React ile panel yazıldı, örnek dükkânla çalışıyor: stok tablosu, alış, satış, veresiye, özet.
+- [x] Barkod okuyucu, Excel'den alma, yazdırma. Gerçek okuyucu ve yazıcıda denenecek.
 - [ ] Firebase ile telefon ve bilgisayar eşitlemesi.
-- [ ] Barkod okuyucu, Excel'den alma, yazdırma.
 
 **Bitti sayılır:** Telefonda girilen alış 10 saniyede bilgisayarda görünür, 50 satırlık Excel hatasız içeri alınır.
 

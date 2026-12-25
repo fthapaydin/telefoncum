@@ -1,6 +1,6 @@
 # Telraf: çalışma kuralları
 
-Türkiye'deki telefoncular için alış, satış, veresiye ve vitrin uygulaması. Flutter (Android ve web, aynı kod) ve Firebase. Kullanıcıyla Türkçe, kısa ve sade konuş.
+Türkiye'deki telefoncular için alış, satış, veresiye ve vitrin uygulaması. Telefon Flutter (Android), web paneli React (`panel/`), ortak sunucu Firebase. Kullanıcıyla Türkçe, kısa ve sade konuş.
 
 ## Başlamadan önce
 
@@ -22,7 +22,7 @@ Yalnızca denenen iş ✅ olur. Kodu yazılıp denenmeyen iş 🟡 kalır ve kul
 
 - **Paket adı** `com.fatalsoft.telefon_defteri`. Değiştirme.
 - **Para** kuruş cinsinden tam sayıdır. `double` ile para hesabı yapma.
-- **Kâr ve kalan borç** tek işlevle hesaplanır, kayda yazılmaz.
+- **Kâr ve kalan borç** tek işlevle hesaplanır, kayda yazılmaz. Telefonda ve panelde birer tane vardır; biri değişirse diğeri de değişir ve iki tarafın testi çalıştırılır.
 - **Vitrine** yalnızca izin listesindeki alanlar gider. IMEI, alış fiyatı, masraf ve kişi bilgisi asla gitmez.
 - **T.C. kimlik no, kimlik fotoğrafı ve imza** telefondan çıkmaz.
 - **Her yeni koleksiyon** kuralı ve reddetme testiyle birlikte gelir.
@@ -39,6 +39,7 @@ lib/core/          kurallar, para ve tarih yazımı, tema
 lib/domain/        kayıt türleri, kâr ve borç hesabı (Flutter ve Firebase bilmez)
 lib/data/          Firestore, telefondaki dosyalar, yedek
 lib/presentation/  ekranlar ve ortak parçalar
+panel/             web paneli (React); komutları panel/README.md içinde
 vitrin/            dükkân web sayfası
 firestore.rules    test/kurallar/ ile birlikte değişir
 specs/             sözler ve ortak örnekler
