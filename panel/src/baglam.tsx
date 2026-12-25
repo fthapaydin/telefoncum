@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useState, useSyncExternalStore, type ReactNode } from 'react';
-import { IslemHatasi, type Defter } from './veri/defter';
+import { bosAlis, IslemHatasi, type AlisGirdi, type Defter } from './veri/defter';
+import type { EsitDepo } from './veri/esitle';
 
 interface Ortam {
   d: Defter;
@@ -7,6 +8,12 @@ interface Ortam {
   gizli: boolean;
   gizle: (v: boolean) => void;
   ornek: boolean;
+  /** Gerçek dükkânda dolu. */
+  esit?: EsitDepo;
+  cikis: () => Promise<void>;
+  /** Yarım kalan alış; başka sayfaya geçince kaybolmaz. */
+  taslak: AlisGirdi;
+  setTaslak: (f: (t: AlisGirdi) => AlisGirdi) => void;
   bildir: (yazi: string, dugme?: { ad: string; is: () => void }) => void;
   /** İşlemi yapar; olmazsa nedenini gösterir ve false döner. */
   dene: (is: () => Promise<unknown>, tamam?: string) => Promise<boolean>;
@@ -21,7 +28,8 @@ export function useOrtam() {
 
 const GIZLI = 'musteri_yanimda';
 
-export function OrtamSaglayici({ d, ornek, children }: { d: Defter; ornek: boolean; children: ReactNode }) {
+export function OrtamSaglayici({ d, ornek, esit, cikis, children }: { d: Defter; ornek: boolean; esit?: EsitDepo; cikis: () => Promise<void>; children: ReactNode }) {
+  const [taslak, setTaslak] = useState(bosAlis);
   const [gizli, setGizli] = useState(() => localStorage.getItem(GIZLI) === '1');
   const [b, setB] = useState<{ yazi: string; dugme?: { ad: string; is: () => void }; no: number } | null>(null);
   const bildir = useCallback<Ortam['bildir']>((yazi, dugme) => setB({ yazi, dugme, no: Date.now() }), []);
@@ -47,7 +55,7 @@ export function OrtamSaglayici({ d, ornek, children }: { d: Defter; ornek: boole
     }
   };
   return (
-    <Baglam value={{ d, gizli, gizle, ornek, bildir, dene }}>
+    <Baglam value={{ d, gizli, gizle, ornek, esit, cikis, taslak, setTaslak, bildir, dene }}>
       {children}
       <div className="bildirim" role="status" aria-live="polite">
         {b && (

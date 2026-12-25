@@ -15,7 +15,8 @@ export function Dukkanim() {
 }
 
 function Icerik({ x }: { x: Dukkan }) {
-  const { d, gizli, dene, ornek } = useOrtam();
+  const { d, gizli, dene, ornek, esit, cikis } = useOrtam();
+  const [cikiyor, setCikiyor] = useState(false);
   const [g, setG] = useState({ ad: x.ad, telefon: telefonYaz(x.telefon), adres: x.adres });
   const [denendi, setDenendi] = useState(false);
   const [onay, setOnay] = useState<'doldur' | 'bosalt' | null>(null);
@@ -47,6 +48,24 @@ function Icerik({ x }: { x: Dukkan }) {
           </Satir>
         )) : <Bos yazi="Çöp kutusu boş. Silinen kayıt 30 gün burada durur." />}
       </Bolum>
+      {esit && (
+        <Bolum baslik="Oturum">
+          <Satir ad="Çıkış yap" alt="Bu bilgisayardaki kopya silinir; kayıtlarınız hesabınızda durur" tikla={() => setCikiyor(true)} />
+        </Bolum>
+      )}
+      {cikiyor && esit && (
+        <Onay
+          baslik="Çıkış yapılsın mı?" dugme="Çıkış yap" tehlikeli={esit.durum.bekleyen + esit.durum.reddedilen.length > 0} kapat={() => setCikiyor(false)} evet={() => void cikis()}
+          yazi={esit.durum.bekleyen + esit.durum.reddedilen.length > 0
+            ? <p><b>{esit.durum.bekleyen + esit.durum.reddedilen.length} kayıt henüz gönderilmedi.</b> Şimdi çıkarsanız bu kayıtlar silinir, geri gelmez. Önce internete bağlanıp gönderilmesini bekleyin.</p>
+            : <p>Bütün kayıtlar hesabınıza gönderildi. Yeniden girince hepsi gelir.</p>}
+        />
+      )}
+      {ornek && (
+        <Bolum baslik="Kendi dükkânınız">
+          <Satir ad="Google ile gir" alt="Örnek dükkândaki kayıtlar kendi dükkânınıza geçmez" tikla={() => void cikis()} />
+        </Bolum>
+      )}
       {ornek && (
         <Bolum baslik="Örnek dükkân">
           <div className="ic">

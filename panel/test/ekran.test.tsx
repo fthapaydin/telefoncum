@@ -27,7 +27,7 @@ async function baslat(dolu = true) {
   const d = new Defter(new BellekDepo(), () => bugun);
   if (dolu) await ornekDoldur(d);
   else await d.dukkanKaydet({ ad: 'Boş Dükkân', telefon: '05550000000', adres: '' });
-  render(<OrtamSaglayici d={d} ornek><App /></OrtamSaglayici>);
+  render(<OrtamSaglayici d={d} ornek cikis={async () => {}}><App /></OrtamSaglayici>);
   return { d, u: userEvent.setup() };
 }
 const git = async (yol: string) => { await act(async () => { location.hash = yol; dispatchEvent(new HashChangeEvent('hashchange')); }); };
@@ -129,4 +129,39 @@ test('W-3 tablo sıralanır, ok tuşuyla gezilir, arama Türkçe harfe takılmaz
   expect(location.hash).toBe(`#/stok/${d.stok.find((c) => c.model === 'Galaxy Watch 6')!.id}`);
   await u.type(screen.getByLabelText('IMEI okutun veya model arayın'), 'GUMUS');
   expect(satirlar()).toEqual(['Galaxy Watch 6']);
+});
+
+test('H-4, W-7 gönderilemeyen alış nedeniyle görünür, "Düzelt" formu dolu açar', async () => {
+  const { EsitDepo, Red } = await import('../src/veri/esitle');
+  const { BellekYerel } = await import('../src/veri/yerel');
+  let reddet = false;
+  const e = new EsitDepo(new BellekYerel(), {
+    async gonder(is) {
+      if (reddet && is.kalemler[0]!.tur === 'cihaz') throw new Red('Kaydın tarihi ileride.');
+      return { kayitlar: is.kalemler.map((k) => ({ tur: k.tur, id: k.id, veri: k.yeni! })), silinen: [] };
+    },
+    dinle(_, __, baglanti, ilk) { queueMicrotask(() => { ilk(); baglanti(true); }); return () => {}; },
+  }, () => bugun);
+  const d = new Defter(e, () => bugun);
+  e.degisti = d.disaridan;
+  await d.yukle();
+  e.basla();
+  await d.dukkanKaydet({ ad: 'Deneme', telefon: '05550000000', adres: '' });
+  render(<OrtamSaglayici d={d} ornek={false} esit={e} cikis={async () => {}}><App /></OrtamSaglayici>);
+  const u = userEvent.setup();
+  expect(await screen.findByRole('button', { name: 'Eşitleme: Eşitlendi' })).toBeTruthy();
+  reddet = true;
+  await act(() => d.alisYap({ seriIle: false, kimlik: ornekImei(5), model: 'iPhone 13', hafiza: '128 GB', renk: '', pil: '', alis: '12.500', etiket: '', saticiAd: '', saticiTel: '', aciklama: '' }));
+  await u.click(await screen.findByRole('button', { name: 'Eşitleme: 1 kayıt gönderilemedi' }));
+  expect(screen.getByText(/Alış: iPhone 13 128.GB, 12.500 ₺/)).toBeTruthy();
+  expect(screen.getByText('Kaydın tarihi ileride.')).toBeTruthy();
+  reddet = false;
+  await u.click(screen.getByRole('button', { name: 'Düzelt' }));
+  expect([screen.getByLabelText<HTMLInputElement>('IMEI').value, screen.getByLabelText<HTMLInputElement>('Alış fiyatı').value]).toEqual([ornekImei(5), '12.500']);
+  await u.click(screen.getByRole('button', { name: 'Alışı kaydet' }));
+  expect(await screen.findByRole('button', { name: 'Eşitleme: Eşitlendi' })).toBeTruthy();
+  expect(d.stok.length).toBe(1);
+  // Müşteri kaç kaydın beklediğini görmez.
+  await u.click(screen.getByRole('button', { name: /Müşteri yanımda/ }));
+  expect(screen.queryByRole('button', { name: /Eşitleme/ })).toBeNull();
 });

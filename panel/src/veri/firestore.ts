@@ -24,41 +24,53 @@ export class FirestoreSunucu implements Sunucu {
     return tur === 'dukkan' ? kok : doc(kok, koleksiyon[tur], id);
   }
 
+  /**
+   * İki cihaz aynı anda yazınca kurallar eski sayaca bakıp "izin yok" der;
+   * güncel hâl okununca geçer. Ancak üst üste reddedilen iş gerçekten yanlıştır.
+   */
   async gonder(is: Is) {
-    try {
-      return await runTransaction(this.db, async (t) => {
-        const kalemler = await Promise.all(is.kalemler.map(async (k) => ({ k, s: await t.get(this.belge(k.tur, k.id)) })));
-        const yeniTurler = [...new Set(kalemler.filter(({ k, s }) => !s.exists() && k.yeni && !k.eski && k.tur !== 'dukkan').map(({ k }) => k.tur as Coklu))];
-        const sayaclar = new Map(await Promise.all(yeniTurler.map(async (tur) => {
-          const ref = doc(this.db, 'dukkanlar', this.uid, 'sayac', koleksiyon[tur]);
-          return [tur, { ref, n: ((await t.get(ref)).data()?.n as number | undefined) ?? 0 }] as [Coklu, { ref: typeof ref; n: number }];
-        })));
-        const kayitlar: SunucuKaydi[] = [];
-        const silinen: string[] = [];
-        for (const { k, s } of kalemler) {
-          const ref = this.belge(k.tur, k.id);
-          if (!k.yeni) {
-            silinen.push(anahtar(k.tur, k.id));
-            if (s.exists()) t.delete(ref);
-            continue;
-          }
-          const once = s.exists() ? soy(s.data()) : null;
-          const son = birlestir(k.eski, k.yeni, once);
-          kayitlar.push({ tur: k.tur, id: k.id, veri: son });
-          if (once && ayniVeri(once, son)) continue;
-          t.set(ref, { ...son, guncellendi: serverTimestamp() });
-          if (!once && k.tur !== 'dukkan') {
-            const y = sayaclar.get(k.tur)!;
-            const [enCok, dolu] = sinirlar[k.tur];
-            if (y.n >= enCok) throw new Catisma(dolu);
-            t.set(y.ref, { n: ++y.n, son: k.id });
-          }
-        }
-        return { kayitlar, silinen };
-      });
-    } catch (h) {
-      throw cevir(h, is);
+    for (let deneme = 1; ; deneme++) {
+      try {
+        return await this.dene(is);
+      } catch (h) {
+        const son = cevir(h, is);
+        if (!(son instanceof Red) || deneme === 5) throw son;
+        await new Promise((r) => setTimeout(r, deneme * 150 + Math.random() * 300));
+      }
     }
+  }
+
+  private dene(is: Is) {
+    return runTransaction(this.db, async (t) => {
+      const kalemler = await Promise.all(is.kalemler.map(async (k) => ({ k, s: await t.get(this.belge(k.tur, k.id)) })));
+      const yeniTurler = [...new Set(kalemler.filter(({ k, s }) => !s.exists() && k.yeni && !k.eski && k.tur !== 'dukkan').map(({ k }) => k.tur as Coklu))];
+      const sayaclar = new Map(await Promise.all(yeniTurler.map(async (tur) => {
+        const ref = doc(this.db, 'dukkanlar', this.uid, 'sayac', koleksiyon[tur]);
+        return [tur, { ref, n: ((await t.get(ref)).data()?.n as number | undefined) ?? 0 }] as [Coklu, { ref: typeof ref; n: number }];
+      })));
+      const kayitlar: SunucuKaydi[] = [];
+      const silinen: string[] = [];
+      for (const { k, s } of kalemler) {
+        const ref = this.belge(k.tur, k.id);
+        if (!k.yeni) {
+          silinen.push(anahtar(k.tur, k.id));
+          if (s.exists()) t.delete(ref);
+          continue;
+        }
+        const once = s.exists() ? soy(s.data()) : null;
+        const son = birlestir(k.eski, k.yeni, once);
+        kayitlar.push({ tur: k.tur, id: k.id, veri: son });
+        if (once && ayniVeri(once, son)) continue;
+        t.set(ref, { ...son, guncellendi: serverTimestamp() });
+        if (!once && k.tur !== 'dukkan') {
+          const y = sayaclar.get(k.tur)!;
+          const [enCok, dolu] = sinirlar[k.tur];
+          if (y.n >= enCok) throw new Catisma(dolu);
+          t.set(y.ref, { n: ++y.n, son: k.id });
+        }
+      }
+      return { kayitlar, silinen };
+    });
   }
 
   dinle(imlec: Imlec, geldi: Parameters<Sunucu['dinle']>[1], baglanti: (v: boolean) => void, ilk: () => void, hata: (h: Error) => void) {

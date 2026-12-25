@@ -57,6 +57,19 @@ kbd { position: absolute; right: 12px; top: 12px; font: inherit; font-size: 13px
 .gizle { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-left: auto; padding: 0 12px; border-radius: 10px; font-weight: 500; color: var(--ikincil); white-space: nowrap; }
 .gizle:hover { background: var(--yuzey); }
 .gizle.acik { background: var(--murekkep); color: var(--yuzey); }
+.esit { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-left: auto; padding: 0 12px; border-radius: 10px; color: var(--ikincil); white-space: nowrap; }
+.esit:hover { background: var(--yuzey); }
+.esit.sorunlu { color: var(--hata); font-weight: 600; }
+.esit + .gizle { margin-left: 0; }
+.red { display: grid; gap: 4px; padding: 12px 16px; }
+.red + .red { border-top: 1px solid var(--cizgi); }
+.giris { display: grid; place-items: center; min-height: 100dvh; padding: 24px 16px; }
+.giris > div { display: grid; gap: 16px; justify-items: start; width: min(100%, 400px); }
+.giris img { border-radius: 14px; }
+.giris form { display: grid; gap: 16px; width: 100%; }
+.giris .benim { align-items: flex-start; }
+.giris .benim input { margin-top: 4px; }
+.giris .benim small { display: block; }
 main { min-height: 0; overflow-y: auto; }
 .sayfa { padding: 8px 24px 40px; max-width: 1240px; }
 .sayfa > h1 { margin-bottom: 16px; }
@@ -237,7 +250,8 @@ dialog::backdrop { background: rgb(20 33 29 / .45); }
   nav a:nth-of-type(n + 3) { order: 3; }
   nav a[aria-current] { background: none; }
   .ust { padding: 0 12px; gap: 4px; }
-  .gizle span, kbd { display: none; }
+  .gizle span, .esit:not(.sorunlu) span, kbd { display: none; }
+  .esit.sorunlu { white-space: normal; font-size: 13px; padding: 0 4px; }
   .sayfa, .liste { padding-left: 12px; padding-right: 12px; }
   .satis, .ozet-iki, .ay { grid-template-columns: minmax(0, 1fr); }
   .ay-ad { grid-column: auto; }

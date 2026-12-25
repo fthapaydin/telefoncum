@@ -6,21 +6,20 @@ import { MARKA } from './marka';
 import { Aktar } from './ekran/aktar';
 import { Alis } from './ekran/alis';
 import { Dukkanim } from './ekran/dukkanim';
+import { EsitlemeDugmesi } from './ekran/esitleme';
 import { Ozet } from './ekran/ozet';
 import { SatisSayfasi } from './ekran/satis';
 import { aramayaUyar, Stok } from './ekran/stok';
 import { Veresiye } from './ekran/veresiye';
-import { bosAlis } from './veri/defter';
 
 const menu = [
   ['ozet', 'Özet', ChartColumn], ['stok', 'Stok', Smartphone], ['veresiye', 'Veresiye', BookOpen], ['dukkanim', 'Dükkânım', Store],
 ] as const;
 
 export function App() {
-  const { d, gizli, gizle, ornek } = useOrtam();
+  const { d, gizli, gizle, ornek, esit, taslak, setTaslak } = useOrtam();
   const [sayfa = '', a, b] = useYol();
   const [ara, setAra] = useState('');
-  const [taslak, setTaslak] = useState(bosAlis);
   const kutu = useRef<HTMLInputElement>(null);
 
   // W-4: hiçbir kutuda değilken okutulan barkod arama kutusuna düşer. F2 de oraya götürür.
@@ -76,6 +75,7 @@ export function App() {
           />
           {ara ? <button type="button" className="simge" aria-label="Aramayı temizle" onClick={() => { setAra(''); kutu.current?.focus(); }}><X size={18} /></button> : <kbd>F2</kbd>}
         </form>
+        {esit && !gizli && <EsitlemeDugmesi e={esit} />}
         <button className={`gizle${gizli ? ' acik' : ''}`} aria-pressed={gizli} onClick={() => gizle(!gizli)} title={gizli ? undefined : 'Alış fiyatı, masraf, kâr, veresiye ve bekleme süresi gizlenir'}>
           {gizli ? <EyeOff size={18} /> : <Eye size={18} />} <span>{gizli ? 'Müşteri görünümü' : 'Müşteri yanımda'}</span>
         </button>

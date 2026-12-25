@@ -137,14 +137,29 @@ export class Defter {
 
   private async yaz(l: Kayit[]) {
     const temiz = l.map((k) => ({ ...k, veri: dolu(k.veri) }) as Kayit);
+    let son: Kayit[];
     try {
-      await this.depo.yaz(temiz);
+      // Eşitlemede depo, başka cihazdan gelenle birleşmiş son hâli döndürür.
+      son = (await this.depo.yaz(temiz)) ?? temiz;
     } catch {
       throw new IslemHatasi('Kayıt yazılamadı. Tarayıcıda boş yer olduğuna bakıp yeniden deneyin.');
     }
-    temiz.forEach((k) => this.isle(k));
+    son.forEach((k) => this.isle(k));
     this.bildir();
   }
+
+  /** Başka cihazdan gelen veya sunucunun kabul etmediği için geri dönen kayıtlar. */
+  disaridan = (kayitlar: Kayit[], silinen: string[]) => {
+    kayitlar.forEach((k) => this.isle(k));
+    for (const a of silinen) {
+      const [tur, id = ''] = a.split('/');
+      if (tur === 'cihaz') this.c.delete(id);
+      else if (tur === 'kisi') this.k.delete(id);
+      else if (tur === 'hareket') this.h.delete(id);
+      else this.dukkan = null;
+    }
+    this.bildir();
+  };
 
   async yukle() {
     const l = await this.depo.yukle();

@@ -5,9 +5,11 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:oykunucu": "vite --mode oykunucu --port 5179",
     "build": "tsc --noEmit && vite build",
     "test": "vitest run",
-    "katalog": "node araclar/katalog.mjs"
+    "katalog": "node araclar/katalog.mjs",
+    "test:firestore": "cd .. && firebase emulators:exec --only firestore --project demo-telefoncum \"cd panel && npx vitest run --config vitest.firestore.ts\""
   },
   "dependencies": {
     "@fontsource/ibm-plex-sans": "^6.0.0",
