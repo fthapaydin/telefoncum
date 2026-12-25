@@ -25,7 +25,7 @@ Durum: ⬜ yapılmadı · 🟡 kodu var, denenmedi · ✅ yapıldı ve testi ge�
 | A-2 | Çift kayıt uyarısı | Aynı IMEI stoktaysa yeni kayıt açılmaz, var olan gösterilir. Daha önce satılmışsa geri alım olarak açılır ve geçmişi görünür | ✅ |
 | A-3 | IMEI sorgusu | Düğme resmî IMEI sorgulama sayfasını açar, numara kopyalanır. Sonucu telefoncu işaretler; uygulama "temiz" demez | 🟡 |
 | A-4 | Hızlı form | Zorunlu alanlar: IMEI, model, alış fiyatı. Diğerleri sonra eklenebilir. Son kullanılan modeller üstte çıkar | ✅ |
-| A-5 | IMEI'siz cihaz | Tablet, saat ve kulaklık seri numarasıyla kaydedilir | 🟡 |
+| A-5 | IMEI'siz cihaz | Tablet, saat ve kulaklık seri numarasıyla kaydedilir | ✅ |
 | A-6 | Alım tutanağı | Satıcı ekranda imzalar. Dükkân adı, logosu, cihaz, IMEI, fiyat, tarih ve satıcı bilgisiyle PDF çıkar, paylaşılır | 🟡 |
 | A-7 | Kimlik bilgisi | T.C. kimlik no ve kimlik fotoğrafı isteğe bağlıdır, yalnızca telefonda durur. Ekranda bunu söyleyen tek cümle vardır | 🟡 |
 | A-8 | Yarım kalan alış | Telefon çalar veya uygulama kapanırsa form kaldığı yerden açılır | ✅ |
@@ -80,13 +80,12 @@ Durum: ⬜ yapılmadı · 🟡 kodu var, denenmedi · ✅ yapıldı ve testi ge�
 
 - **A-1, A-7:** Kamera öykünücüde açılıyor. Gerçek barkod okutma ve kimlik fotoğrafı gerçek telefonda denenmedi.
 - **A-3, V-4:** e-Devlet ve WhatsApp bağlantısı gerçek telefonda açılmadı. Örnek dükkânda WhatsApp bilerek açılmaz.
-- **A-5:** Seri numaralı kayıt hesap katmanında denendi, ekrandan baştan sona denenmedi.
 - **A-6:** Logo yok. Metin hukukçuya gösterilmedi.
 - **A-10:** Eklenen fotoğraflar yalnızca telefonda durur; sunucuya ve yedeğe henüz gitmiyor. Kamera, galeri ve çekim sırasında kapanma öykünücüde denendi; gerçek telefonda denenmedi.
 - **V-3:** İki telefondan aynı anda tahsilat, Firebase bağlanınca denenecek.
 
 ## 7. İlk sürümde yok
 
-Şube, personel yetkisi, e-fatura, tamir takibi, web paneli, iPhone, dükkânlar arası satış, pazar yeri, yapay zekâ, koyu tema, İngilizce.
+Şube, personel yetkisi, e-fatura, tamir takibi, iPhone, dükkânlar arası satış, pazar yeri, yapay zekâ, koyu tema, İngilizce.
 
 Bunlardan biri ancak ödeyen dükkânlar isterse ve buraya kodlu satır olarak yazılırsa yapılır.

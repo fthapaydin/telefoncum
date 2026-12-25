@@ -229,7 +229,9 @@ void main() {
     expect(find.text('+6.500 ₺'), findsWidgets);
     await bas(t, find.text('Takas var'));
     await yaz(t, 'Aldığınız telefonun IMEI\'si', '356938035643809');
-    await yaz(t, 'Modeli', 'Galaxy S21');
+    await yaz(t, 'Modeli', 'iPhone 11');
+    await bas(t, find.text('128 GB'));
+    await bas(t, find.text('Mor'));
     await yaz(t, 'Takas bedeli', '9000');
     await bas(t, find.widgetWithText(SwitchListTile, 'Veresiye'));
     await yaz(t, 'Şimdi alınan', '10000');
@@ -242,6 +244,8 @@ void main() {
     expect(satilan.kar, 650000);
     expect(satilan.satis!.borc, 800000);
     expect(d.stok.single.alis, 900000);
+    expect(d.stok.single.hafiza, '128 GB');
+    expect(d.stok.single.renk, 'Mor');
     expect(d.alacaklar.single.kalan, 800000);
 
     await t.tap(find.byType(BackButton));
@@ -363,6 +367,31 @@ void main() {
     await bas(t, find.byTooltip('Fotoğrafı sil'));
     await bas(t, find.text('Sil'));
     expect(d.fotolari(c.id), hasLength(1));
+  });
+
+  testWidgets('A-5 saat seri numarasıyla, hafıza sorulmadan alınır', (t) async {
+    final (d, _) = await baslat(t, dolu: false);
+    await bas(t, find.text('+ Alış'));
+    await bas(t, find.textContaining('seri no ile'));
+    await yaz(t, 'Seri no', 'ab1');
+    await bas(t, find.text('Devam'));
+    expect(find.text('Alış: cihaz'), findsOneWidget, reason: 'kısa seri no geçmemeli');
+    await yaz(t, 'Seri no', 'h4x9k2lmp1');
+    await bas(t, find.text('Marka ve model listesi'));
+    await bas(t, find.text('Saat'));
+    await bas(t, find.text('Samsung'));
+    await bas(t, find.text('Galaxy Watch6'));
+    expect(find.text('Hafıza'), findsNothing);
+    await bas(t, find.text('Devam'));
+    await yaz(t, 'Alış fiyatı', '3400');
+    await bas(t, find.text('Devam'));
+    await bas(t, find.text('İmzasız kaydet'));
+    final c = d.stok.single;
+    expect(c.seri, 'H4X9K2LMP1');
+    expect(c.imei, isNull);
+    expect(c.model, 'Galaxy Watch6');
+    expect(c.hafiza, isNull);
+    expect(find.text('H4X9K2LMP1'), findsOneWidget);
   });
 
   testWidgets('A-8 yarım kalan alış kaldığı adımdan açılır', (t) async {

@@ -14,6 +14,7 @@ Bu dosya sırayı ve kararları tutar. Ayrıntılar burada tekrar edilmez:
 | [specs/03-guvenlik.md](specs/03-guvenlik.md) | Güvenlik kuralları, riskler, KVKK |
 | [specs/04-tasarim.md](specs/04-tasarim.md) | Renkler, ekranlar, yasaklar |
 | [specs/05-testler.md](specs/05-testler.md) | Testler ve yayın kapısı |
+| [specs/06-web.md](specs/06-web.md) | Web sürümü |
 
 ## 1. Uygulama tek cümlede ne yapacak?
 
@@ -25,22 +26,31 @@ Bir özellik bu cümleye hizmet etmiyorsa ilk sürüme girmez.
 
 2026'da çok sayıda yeni rakip çıktı. Yalnızca App Store aramasında, Nisan 2026'dan sonra yayımlanmış 13 telefoncu uygulaması bulundu (oyunlar hariç).
 
-| Uygulama | Nerede | Fiyat | Dükkân vitrini |
+25 Aralık'ta ikinci ve daha geniş tarama yapıldı. Özellik ve fiyatlar satıcıların kendi sözü, indirme sayıları mağazadan. Hiçbiri denenmedi.
+
+| Uygulama | Nerede | Fiyat | Kullanım izi |
 |---|---|---|---|
-| TelefonStok | iPhone, web. Play aramasında çıkmadı | Bulunamadı | Var, bayiler arası havuz da var |
-| Cep Borsası | Android (500+ indirme), iPhone | Uygulama içi satış görünmüyor | Var |
-| GSMcim | Android (50+), iPhone | Temel özellikler ücretsiz | "Yakında" yazıyor |
-| TelefonPro | Android (50+), iPhone, web, Windows | 430 TL/ay, 5.000 TL/yıl | Tanıtımında görülmedi |
-| Elde | iPhone. Play aramasında çıkmadı | 299 TL/ay, 2.999 TL/yıl | Tanıtımında görülmedi |
-| Cepiko | iPhone. Play aramasında çıkmadı | 249,99 TL/ay, 2.999,99 TL/yıl | Tanıtımında görülmedi |
-| Stokly | iPhone. Play aramasında çıkmadı | 399,99 TL/ay, 3.999,99 TL/yıl | Tanıtımında görülmedi |
+| VantaPhone | Android, iPhone. Web doğrulanamadı | Bulunamadı | 4.800 indirme, 2022'den beri. Görünen en çok kullanılan |
+| Cep Borsası | Android, iPhone, web sitesi | İlan ücretsiz | 709 indirme, sitede 521 ilan |
+| GSMcim | Android, iPhone, web | Ücretsiz | 73 indirme |
+| TelefonPro | Android, iPhone, web, Windows | 430 TL/ay, 5.000 TL/yıl | 52 indirme |
+| TelefonStok | iPhone, web. Android "yakında" | 15.000 TL + KDV/yıl | 4 puan |
+| BenimTEL | Android, web | 450 TL/ay, 4.050 TL/yıl | 3 indirme |
+| Telefoncu PRO | iPhone, web | Ayda 5 belge ücretsiz | 0 puan |
+| CepPanel | iPhone, web | 350 TL/ay, 3.500 TL/yıl | 1 puan |
+| Telefoncu POS | Web, Windows | 299 - 999 TL/ay | Bulunamadı |
+| Cepiko | Android, iPhone | 250 TL/ay, 3.000 TL/yıl | 4 indirme |
+| Elde | iPhone. Site Android de diyor | Sitede ücretsiz, mağazada 299 TL/ay | 2 puan |
+
+Ayrıca Havya, Devasa POS, eTelefonBayi, OmniGSM, İkizSoft, Genix, Stokly var.
 
 Bundan çıkan sonuçlar:
 
-- Vitrin tek başına fark yaratmaz, artık başkalarında da var.
-- 2.990 TL yıllık fiyat pazarın ortalaması. Ucuzlukla öne çıkamayız.
-- Çoğu yeni uygulama iPhone'da. Android'le başlamak doğru görünüyor.
-- Hiçbirinde güçlü bir kullanıcı sayısı görünmüyor. Pazar daha kimsenin değil, ama kalabalık.
+- **Pazar düşündüğümüzden kalabalık.** En az dokuz rakipte web paneli var. Web de vitrin de tek başına fark yaratmaz.
+- **"Rakiplerin çoğu iPhone'da" artık doğru değil.** Cepiko, BenimTEL, Havya, Devasa ve TelefonPro Android'e geldi.
+- **Ama neredeyse kimse müşteri bulamamış.** Çoğu 2-75 indirmede. Asıl zorluk özellik değil, dükkâna ulaşmak. Bu bizim için de geçerli.
+- 2.990 TL yıllık fiyat ortalamanın biraz altında. Ucuzlukla öne çıkamayız.
+- Kullanan çok olan tek örnekte (VantaPhone) şikâyet, güncellemeden sonra açılmayan uygulama, giriş ve bozulan IMEI kamerası. Sağlam çalışmak hâlâ boş bir yer.
 
 ## 3. Kullanıcı yorumlarından çıkan dersler
 
@@ -62,7 +72,7 @@ Hindistan, Endonezya, Bangladeş, Meksika ve Türkiye'deki benzer uygulamaların
 |---|---|---|
 | Mağaza | "Telefon Defteri" kaydı güncellenir, silinmez. Paket adı `com.fatalsoft.telefon_defteri` | Hesapta duruyor, yorumları kalır |
 | Kod | Baştan yazılır. `fthapaydin/telefoncum` deposunda `v2` dalı | Eski kod ölü sunucuya bağlı |
-| Platform | Flutter, önce yalnızca Android | Rakiplerin çoğu iPhone'da |
+| Platform | Flutter. Android ve web aynı koddan; iPhone sonra | Kullanıcı web istedi (25.12.2026), denemede aynı kod tarayıcıda çalıştı |
 | Altyapı | Firebase, kart istemeyen plan. Deneme ve yayın için iki ayrı proje | Bütçe sıfır |
 | Giriş | Yalnızca Google hesabı | Şifre unutma ve şifre çalma derdi yok. SMS ile giriş kartlı plan istiyor |
 | Fotoğraf | Telefonda cihaz başına 6. Vitrinde ilan başına bir küçük fotoğraf, veritabanında | Firebase'in dosya deposu kart istiyor |
@@ -82,6 +92,21 @@ Kapsam dışı olanlar [01-urun.md](specs/01-urun.md) bölüm 7'de. Yeni fikir g
 1. **Müşteri yanımda (H-5):** Tezgâhta ekranı gösterirken alış fiyatı ve kâr gizlenir.
 2. **Kayıt kaybetmeme (H-3, H-4, O-2):** İnternetsiz çalışır, gitmeyen kaydı söyler, yedeği telefoncunun elindedir. Rakiplerde en çok şikâyet edilen konulardan biri.
 3. **Aynı gün cevap (H-8):** WhatsApp desteği.
+
+### Geliştirme önerileri (kullanıcı onayı bekliyor)
+
+Kanıtı güçlü olandan zayıfa sıralıdır.
+
+| Sıra | Özellik | Kanıt |
+|---|---|---|
+| 1 | Belgeye satıcının adresi ve ilk faturası; satışta alıcı için de belge | İstanbul Valiliği duyurusu: ikinci el cep telefonunda satanın ve alanın kimlik ve adresiyle belge isteniyor. Diğer iller ve bugünkü uygulama teyit edilmeli |
+| 2 | Kayıtları istediği an Excel olarak alma, yedeği ücretsiz tutma | Yurt içi ve dışında en çok şikâyetlerden biri kaybolan kayıt ve geri gelmeyen yedek |
+| 3 | Taksitli veresiye: tarih tarih ödeme, günü gelince uyarı | Bir yabancı uygulamanın yorumlarında yaklaşık 10 kişi istemiş |
+| 4 | Alışta cihaz kontrol listesi (ekran, kamera, şarj, Face ID, hesap kilidi), alıcıya rapor | Yurt dışında iki büyük programda var, alıcılar test ve pile bakıyor |
+| 5 | Etiket yazdırma | Rakiplerin çoğunda var, yorumlarda övülüyor. Web ile gelir (W-6) |
+| 6 | Kendi geçmişinden alış fiyatı önerisi | Yalnızca satıcılar anlatıyor. Kayıt birikince anlamlı |
+
+Yapılmayacaklar: e-fatura, pazar yeri bağlantısı, şube, konsinye, yapay zekâ. Kanıt zayıf ya da tek kişiyle destek verilemez.
 
 ## 6. Aşamalar
 
@@ -110,6 +135,14 @@ Bir aşama bitmeden sonrakine geçilmez. Kodlar [01-urun.md](specs/01-urun.md) v
 - [ ] İnternetsiz kayıt, gönderim durumu, okuma kotası ölçümü.
 
 **Bitti sayılır:** Başka hesap hiçbir yoldan veri okuyamaz. Uçak modunda girilen 20 kayıt eksiksiz gider. 5.000 cihazlı hesapta liste 1 saniyede açılır.
+
+### Aşama 2b: Web sürümü (W) ← kullanıcı istedi
+- [x] Aynı kod tarayıcıda denendi, çalışıyor.
+- [ ] Bilgisayar düzeni, örnek dükkânla.
+- [ ] Firebase ile telefon ve bilgisayar eşitlemesi.
+- [ ] Barkod okuyucu, Excel'den alma, yazdırma.
+
+**Bitti sayılır:** Telefonda girilen alış 10 saniyede bilgisayarda görünür, 50 satırlık Excel hatasız içeri alınır.
 
 ### Aşama 3: Alış, satış, kâr, veresiye (A, S, V, O-1, G-9, G-17)
 - [x] IMEI okutma, alış, imza, tutanak. Barkod gerçek telefonda denenecek.
@@ -173,7 +206,9 @@ Kodu yazmak ve denemek birkaç saatlik iştir. Takvimi insanlar belirler: Aşama
 |---|---|---|
 | Müşteri verisini yurt dışındaki Firebase'de tutmak için ne gerekiyor? | Hukukçu | Yayını |
 | Tutanak metni yeterli mi, satıcının kimlik numarası şart mı? | Hukukçu | Yayını |
-| Küçük dükkân YÜBİS'e tam olarak ne kaydetmeli? | Ticaret İl Müdürlüğü | Tutanak alanlarını |
+| Küçük dükkân YÜBİS'e tam olarak ne kaydetmeli? Küçük dükkâna muafiyet bulunamadı | Ticaret İl Müdürlüğü | Tutanak alanlarını |
+| İkinci el belgesinde kimlik ve adres hangi illerde zorunlu? | Hukukçu, telefoncular | A-7'de kimliğin isteğe bağlı olmasını |
+| Şahıstan telefon alırken gider pusulası gerekiyor mu? | Mali müşavir | Tutanak metnini |
 | Şirketsiz satış için gelir vergisi istisnası size uyuyor mu? | Mali müşavir | Ücretli paketi |
 | Masaüstü ve web sürümünün veritabanı yedeği var mı? | Siz | Yalnızca eski kayıtları taşımayı |
 
@@ -182,5 +217,6 @@ Kodu yazmak ve denemek birkaç saatlik iştir. Takvimi insanlar belirler: Aşama
 - Firebase: [Firestore sınırları](https://firebase.google.com/docs/firestore/quotas), [Cloud Storage için Blaze şartı](https://firebase.google.com/docs/storage/faqs-storage-changes-announced-sept-2024), [plan karşılaştırması](https://firebase.google.com/pricing), [yedekler](https://firebase.google.com/docs/firestore/backups), [internetsiz çalışma](https://firebase.google.com/docs/firestore/manage-data/enable-offline), [kural testleri](https://firebase.google.com/docs/firestore/security/test-rules-emulator)
 - Play: [kapalı test şartı](https://support.google.com/googleplay/android-developer/answer/14151465), [hedef Android sürümü](https://support.google.com/googleplay/android-developer/answer/11926878), [hesap silme](https://support.google.com/googleplay/android-developer/answer/13327111), [gizlilik politikası](https://support.google.com/googleplay/android-developer/answer/9859455), [anahtar sıfırlama](https://support.google.com/googleplay/android-developer/answer/9842756)
 - Rakipler: [TelefonStok](https://apps.apple.com/tr/app/id6820272386), [Cep Borsası](https://play.google.com/store/apps/details?id=com.cepborsasi.cep_borsasi&hl=tr), [GSMcim](https://play.google.com/store/apps/details?id=com.gsmcim.com&hl=tr), [TelefonPro](https://telefonpro.com/fiyatlar.html), [Elde](https://apps.apple.com/tr/app/id6824882415), [Cepiko](https://apps.apple.com/tr/app/id6831347832), [Stokly](https://apps.apple.com/tr/app/id6761373249)
+- İkinci tarama: [VantaPhone](https://play.google.com/store/apps/details?id=com.luhmann.northmobile), [TelefonStok](https://www.telefonstok.com.tr/), [BenimTEL](https://benimtel.com/), [Telefoncu PRO](https://telefoncu.pro/), [CepPanel](https://ceppanel.com.tr/), [Telefoncu POS](https://st.org.tr/), [Mercado Phone](https://mercadophone.ia.br/), [RepairDesk yorumları](https://www.trustpilot.com/review/repairdesk.co), [SlickCell](https://slickcell.com/)
 - Yorumlar: [Repairing Shop Manager](https://play.google.com/store/apps/details?id=com.msolution.shopmanagment), [MobiBiller](https://play.google.com/store/apps/details?id=com.mobibiller.app), [Online Teknik Servis Takip](https://play.google.com/store/apps/details?id=com.akillibilisim.onlineservistakip)
-- Mevzuat: [Yenilenmiş Ürünler Hakkında Yönetmelik](https://www.resmigazete.gov.tr/eskiler/2026/06/20260627-5.htm), madde 16/3, [KVKK yurt dışına aktarım](https://www.kvkk.gov.tr/Icerik/2053/Yurtdisina-Aktarim), [aktarım rehberi (PDF)](https://www.kvkk.gov.tr/SharedFolderServer/CMSFiles/13711235-abb6-4b17-9a6b-0a68c1ad86c5.pdf), [ihlal bildirimi](https://www.kvkk.gov.tr/Icerik/5362/Veri-Ihlali-Bildirimi)
+- Mevzuat: [Yenilenmiş Ürünler Hakkında Yönetmelik](https://www.resmigazete.gov.tr/eskiler/2026/06/20260627-5.htm), madde 16/3, [İstanbul Valiliği ikinci el duyurusu](https://www.istanbul.gov.tr/hurda-ve-ikinci-el-malzeme-alim-satimlarina-iliskin-duyuru), [KVKK yurt dışına aktarım](https://www.kvkk.gov.tr/Icerik/2053/Yurtdisina-Aktarim), [aktarım rehberi (PDF)](https://www.kvkk.gov.tr/SharedFolderServer/CMSFiles/13711235-abb6-4b17-9a6b-0a68c1ad86c5.pdf), [ihlal bildirimi](https://www.kvkk.gov.tr/Icerik/5362/Veri-Ihlali-Bildirimi)

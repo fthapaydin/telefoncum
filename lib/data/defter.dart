@@ -320,6 +320,8 @@ class Defter extends ChangeNotifier {
         imei: t.seriIle ? null : kimlik,
         seri: t.seriIle ? kimlik : null,
         model: temizle(t.model),
+        hafiza: _bosNull(temizle(t.hafiza)),
+        renk: _bosNull(temizle(t.renk)),
         alis: t.tutar,
         alisTarih: simdi,
         takasSatisId: satisId,

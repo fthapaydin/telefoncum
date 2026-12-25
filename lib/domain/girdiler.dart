@@ -99,11 +99,15 @@ class TakasGirdi {
     required this.kimlik,
     required this.model,
     required this.tutar,
+    this.hafiza = '',
+    this.renk = '',
     this.seriIle = false,
   });
   final String kimlik;
   final String model;
   final int tutar;
+  final String hafiza;
+  final String renk;
   final bool seriIle;
 }
 

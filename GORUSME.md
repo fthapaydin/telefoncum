@@ -38,3 +38,11 @@ Buraya ad, telefon veya dükkân adı yazmayın; depoya giriyor.
 | 3 | | | | | |
 | 4 | | | | | |
 | 5 | | | | | |
+
+## Web ve belge için ek sorular (25.12.2026)
+
+- Tezgâhta bilgisayar var mı? Kayıtları orada mı, telefonda mı girmek istersin?
+- Hangi yazıcı var: A4, fiş, etiket? Barkod okuyucu var mı?
+- Telefon alırken kimlik ve adres yazıyor musun? Polis veya zabıta belge sordu mu?
+- YÜBİS'e kayıt oldun mu, ne istediler?
+- Şu an Excel'de kaydın var mı, bize aktarmak ister misin?

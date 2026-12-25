@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/bicim.dart';
+import '../../core/katalog.dart';
 import '../../core/kurallar/denetim.dart';
 import '../../core/kurallar/sinirlar.dart';
 import '../../core/tema.dart';
@@ -34,6 +35,8 @@ class _SatisSayfasiState extends State<SatisSayfasi> {
   );
   final _takasKimlik = TextEditingController();
   final _takasModel = TextEditingController();
+  final _takasHafiza = TextEditingController();
+  final _takasRenk = TextEditingController();
   final _takasBedel = TextEditingController();
   final _pesin = TextEditingController();
   final _ad = TextEditingController();
@@ -49,7 +52,7 @@ class _SatisSayfasiState extends State<SatisSayfasi> {
 
   @override
   void dispose() {
-    for (final k in [_fiyat, _takasKimlik, _takasModel, _takasBedel, _pesin, _ad, _tel]) {
+    for (final k in [_fiyat, _takasKimlik, _takasModel, _takasHafiza, _takasRenk, _takasBedel, _pesin, _ad, _tel]) {
       k.dispose();
     }
     super.dispose();
@@ -95,6 +98,15 @@ class _SatisSayfasiState extends State<SatisSayfasi> {
   String? _h(String alan) => _denendi ? _hatalar[alan] : null;
   void _yenile([String? _]) => setState(() => _hata = null);
 
+  /// Önceki modelin hafızası veya rengi yeni modelde yoksa silinir.
+  void _takasModelDegis(String s) {
+    if (katalogda(s) != null) {
+      if (!hafizalari(s).contains(_takasHafiza.text)) _takasHafiza.clear();
+      if (!renkleri(s).contains(_takasRenk.text)) _takasRenk.clear();
+    }
+    _yenile();
+  }
+
   Future<void> _kaydet() async {
     setState(() => _denendi = true);
     if (_hatalar.values.any((h) => h != null)) {
@@ -114,6 +126,8 @@ class _SatisSayfasiState extends State<SatisSayfasi> {
               ? TakasGirdi(
                   kimlik: _takasKimlik.text,
                   model: _takasModel.text,
+                  hafiza: hafizasiOlur(_takasModel.text) ? _takasHafiza.text : '',
+                  renk: _takasRenk.text,
                   tutar: _takasTutar,
                 )
               : null,
@@ -262,8 +276,29 @@ class _SatisSayfasiState extends State<SatisSayfasi> {
       ad: 'Modeli',
       kontrol: _takasModel,
       hata: _h('takasModel'),
-      degisti: _yenile,
+      degisti: _takasModelDegis,
     ),
+    if (adHatasi(_takasModel.text) == null) ...[
+      const SizedBox(height: 14),
+      if (hafizasiOlur(_takasModel.text)) ...[
+        OzellikSec(
+          key: const ValueKey('takasHafiza'),
+          ad: 'Hafıza',
+          secenekler: hafizalari(_takasModel.text),
+          kontrol: _takasHafiza,
+          degisti: _yenile,
+        ),
+        const SizedBox(height: 14),
+      ],
+      OzellikSec(
+        key: const ValueKey('takasRenk'),
+        ad: 'Renk',
+        secenekler: renkleri(_takasModel.text),
+        kontrol: _takasRenk,
+        enCok: 30,
+        degisti: _yenile,
+      ),
+    ],
     const SizedBox(height: 14),
     Alan(
       ad: 'Takas bedeli',

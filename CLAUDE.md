@@ -1,6 +1,6 @@
 # Telefoncum: çalışma kuralları
 
-Türkiye'deki telefoncular için alış, satış, veresiye ve vitrin uygulaması. Flutter (yalnızca Android) ve Firebase. Kullanıcıyla Türkçe, kısa ve sade konuş.
+Türkiye'deki telefoncular için alış, satış, veresiye ve vitrin uygulaması. Flutter (Android ve web, aynı kod) ve Firebase. Kullanıcıyla Türkçe, kısa ve sade konuş.
 
 ## Başlamadan önce
 
