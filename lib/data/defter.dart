@@ -10,6 +10,7 @@ import '../domain/girdiler.dart';
 import '../domain/hesap.dart';
 import '../domain/kayitlar.dart';
 import 'depo.dart';
+import 'foto.dart';
 
 const _harfler = 'abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 final _zar = Random.secure();
@@ -28,6 +29,8 @@ class Defter extends ChangeNotifier {
   final _cihazlar = <String, Cihaz>{};
   final _kisiler = <String, Kisi>{};
   final _hareketler = <String, Hareket>{};
+  final _fotolar = <String, List<String>>{};
+  final _kucukler = <String, Future<Uint8List?>>{};
 
   // ---- okuma ----
 
@@ -95,6 +98,18 @@ class Defter extends ChangeNotifier {
 
   Future<Gizli> gizli(String cihazId) => _depo.gizliOku(cihazId);
 
+  /// Cihazın fotoğraf kimlikleri; ilki kapaktır.
+  List<String> fotolari(String cihazId) => _fotolar[cihazId] ?? const [];
+
+  Future<Uint8List?> fotoBuyuk(String id) => _depo.fotoOku(id, buyuk: true);
+
+  /// Listede kaydırırken her seferinde diske gidilmez.
+  Future<Uint8List?> fotoKucuk(String id) {
+    if (_kucukler[id] case final f?) return f;
+    if (_kucukler.length >= 200) _kucukler.remove(_kucukler.keys.first);
+    return _kucukler[id] = _depo.fotoOku(id, buyuk: false);
+  }
+
   // ---- yazma ----
 
   Future<void>? _sira;
@@ -112,15 +127,22 @@ class Defter extends ChangeNotifier {
     }
   }
 
-  Future<void> _yaz(List<Kayit> k, {(String, Gizli)? gizli}) async {
+  Future<void> _yaz(
+    List<Kayit> k, {
+    (String, Gizli)? gizli,
+    String? taslakFotoYeri,
+  }) async {
     try {
-      await _depo.yaz(k, gizli: gizli);
+      await _depo.yaz(k, gizli: gizli, taslakFotoYeri: taslakFotoYeri);
     } on Exception {
       throw const IslemHatasi(
         'Kayıt telefona yazılamadı. Telefonda boş yer olduğuna bakıp yeniden deneyin.',
       );
     }
     k.forEach(_isle);
+    if (taslakFotoYeri != null) {
+      if (_fotolar.remove(taslakCihaz) case final f?) _fotolar[taslakFotoYeri] = f;
+    }
     notifyListeners();
   }
 
@@ -143,7 +165,10 @@ class Defter extends ChangeNotifier {
     _cihazlar.clear();
     _kisiler.clear();
     _hareketler.clear();
+    _fotolar.clear();
+    _kucukler.clear();
     kayitlar.forEach(_isle);
+    _fotolar.addAll(await _depo.fotolar());
     final eski = [
       for (final c in cop)
         if (gunFarki(c.silindi!, saat()) > Sinir.copGun) c.id,
@@ -151,6 +176,7 @@ class Defter extends ChangeNotifier {
     if (eski.isNotEmpty) {
       await _depo.cihazSil(eski);
       eski.forEach(_cihazlar.remove);
+      eski.forEach(_fotolar.remove);
     }
     notifyListeners();
   }
@@ -175,47 +201,49 @@ class Defter extends ChangeNotifier {
     await _yaz([Kayit(Tur.dukkan, 'dukkan', d.toJson())]);
   });
 
-  Future<Cihaz> alisYap(AlisTaslagi t, {Gizli gizli = const Gizli()}) =>
-      _sirayla(() async {
-        for (final h in [
-          t.kimlikHatasi,
-          t.modelHatasi,
-          t.alisHatasi,
-          t.etiketHatasi,
-          t.saticiAdHatasi,
-          t.saticiTelHatasi,
-          t.kimlikNoHatasi,
-          t.aciklamaHatasi,
-          pilHatasi(t.pil),
-        ]) {
-          _denetle(h);
-        }
-        if (gizli.imza != null && temizle(t.saticiAd).isEmpty) {
-          throw const IslemHatasi('Tutanak için satıcının adını yazın.');
-        }
-        final kimlik = t.kimlik.toUpperCase();
-        _yerVar(1);
-        _stoktaDegil(kimlik);
-        final c = Cihaz(
-          id: yeniId(),
-          imei: t.seriIle ? null : kimlik,
-          seri: t.seriIle ? kimlik : null,
-          model: temizle(t.model),
-          hafiza: t.hafiza,
-          renk: _bosNull(temizle(t.renk)),
-          pil: int.tryParse(t.pil),
-          aciklama: temizleCokSatir(t.aciklama),
-          alis: paraCoz(t.alis)!,
-          alisTarih: saat(),
-          etiket: t.etiket.isEmpty ? null : paraCoz(t.etiket),
-          saticiAd: temizle(t.saticiAd),
-          saticiTel: telefonDuzelt(t.saticiTel) ?? '',
-          sorgu: t.sorgu,
-          tutanak: gizli.imza != null,
-        );
-        await _yaz([Kayit.cihaz(c)], gizli: (c.id, gizli));
-        return c;
-      });
+  Future<Cihaz> alisYap(AlisTaslagi t, {Gizli gizli = const Gizli()}) async {
+    await _fotoBekle();
+    return _sirayla(() async {
+      for (final h in [
+        t.kimlikHatasi,
+        t.modelHatasi,
+        t.alisHatasi,
+        t.etiketHatasi,
+        t.saticiAdHatasi,
+        t.saticiTelHatasi,
+        t.kimlikNoHatasi,
+        t.aciklamaHatasi,
+        pilHatasi(t.pil),
+      ]) {
+        _denetle(h);
+      }
+      if (gizli.imza != null && temizle(t.saticiAd).isEmpty) {
+        throw const IslemHatasi('Tutanak için satıcının adını yazın.');
+      }
+      final kimlik = t.kimlik.toUpperCase();
+      _yerVar(1);
+      _stoktaDegil(kimlik);
+      final c = Cihaz(
+        id: yeniId(),
+        imei: t.seriIle ? null : kimlik,
+        seri: t.seriIle ? kimlik : null,
+        model: temizle(t.model),
+        hafiza: _bosNull(temizle(t.hafiza ?? '')),
+        renk: _bosNull(temizle(t.renk)),
+        pil: int.tryParse(t.pil),
+        aciklama: temizleCokSatir(t.aciklama),
+        alis: paraCoz(t.alis)!,
+        alisTarih: saat(),
+        etiket: t.etiket.isEmpty ? null : paraCoz(t.etiket),
+        saticiAd: temizle(t.saticiAd),
+        saticiTel: telefonDuzelt(t.saticiTel) ?? '',
+        sorgu: t.sorgu,
+        tutanak: gizli.imza != null,
+      );
+      await _yaz([Kayit.cihaz(c)], gizli: (c.id, gizli), taslakFotoYeri: c.id);
+      return c;
+    });
+  }
 
   /// Model, renk, etiket gibi alanları değiştirir. Satış ve silme buradan geçmez.
   Future<void> cihazDuzelt(String id, Cihaz Function(Cihaz) degistir) =>
@@ -449,6 +477,100 @@ class Defter extends ChangeNotifier {
     }
     await _yaz([Kayit.cihaz(c.degistir(silindi: saat))]);
   });
+
+  final _eklenen = <Future<void>>{};
+
+  /// Hazırlanan fotoğraf, alış kaydedildikten sonra taslağa düşüp bir sonraki
+  /// telefona karışmasın.
+  Future<void> _fotoBekle() async {
+    for (final f in [..._eklenen]) {
+      try {
+        await f;
+      } on Object {
+        // Hatayı fotoğrafı ekleyen ekran gösterir.
+      }
+    }
+  }
+
+  /// [cihazId] kayıtlı bir cihaz ya da [taslakCihaz]. Biri açılamazsa
+  /// diğerleri yine eklenir, sonra hata bildirilir.
+  Future<void> fotolarEkle(String cihazId, List<Uint8List> hamlar) async {
+    Future<void> hepsi() async {
+      IslemHatasi? hata;
+      for (final h in hamlar) {
+        try {
+          await _fotoEkle(cihazId, h);
+        } on IslemHatasi catch (x) {
+          hata = x;
+        }
+      }
+      if (hata != null) throw hata;
+    }
+
+    final is_ = hepsi();
+    _eklenen.add(is_);
+    try {
+      await is_;
+    } finally {
+      _eklenen.remove(is_);
+    }
+  }
+
+  Future<void> _fotoEkle(String cihazId, Uint8List ham) async {
+    // Küçültme uzun sürebilir; diğer işlemleri bekletmesin diye sıraya girmez.
+    final f = await fotoHazirla(ham);
+    await _sirayla(() async {
+      if (cihazId != taslakCihaz) _bul(cihazId);
+      final l = fotolari(cihazId);
+      if (l.length >= Sinir.foto) {
+        throw const IslemHatasi('Bir cihaza en çok ${Sinir.foto} fotoğraf eklenir.');
+      }
+      final id = yeniId();
+      await _fotoYaz(() => _depo.fotoEkle(id, cihazId, l.length, f));
+      _fotolar[cihazId] = [...l, id];
+      notifyListeners();
+    });
+  }
+
+  Future<void> fotoSil(String cihazId, String id) => _sirayla(() async {
+    final kalan = fotolari(cihazId).where((x) => x != id).toList();
+    await _fotoYaz(() async {
+      await _depo.fotoSil([id]);
+      await _depo.fotoSirala(kalan);
+    });
+    _kucukler.remove(id);
+    _fotolar[cihazId] = kalan;
+    notifyListeners();
+  });
+
+  Future<void> fotoKapak(String cihazId, String id) => _sirayla(() async {
+    final l = [id, ...fotolari(cihazId).where((x) => x != id)];
+    await _fotoYaz(() => _depo.fotoSirala(l));
+    _fotolar[cihazId] = l;
+    notifyListeners();
+  });
+
+  /// Vazgeçilen alışın fotoğrafları telefonda yer tutmasın.
+  Future<void> taslakFotoSil() async {
+    await _fotoBekle();
+    await _sirayla(() async {
+      final l = fotolari(taslakCihaz);
+      if (l.isEmpty) return;
+      await _fotoYaz(() => _depo.fotoSil(l));
+      _fotolar.remove(taslakCihaz);
+      notifyListeners();
+    });
+  }
+
+  Future<void> _fotoYaz(Future<void> Function() is_) async {
+    try {
+      await is_();
+    } on Exception {
+      throw const IslemHatasi(
+        'Fotoğraf telefona yazılamadı. Telefonda boş yer olduğuna bakıp yeniden deneyin.',
+      );
+    }
+  }
 
   Future<void> geriAl(String cihazId) => _sirayla(() async {
     final c = _bul(cihazId);

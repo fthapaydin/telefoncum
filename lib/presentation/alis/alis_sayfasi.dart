@@ -1,31 +1,28 @@
 import 'dart:async';
-import 'dart:io';
 
 import 'package:flutter/services.dart';
-import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/bicim.dart';
+import '../../core/katalog.dart';
 import '../../core/kurallar/denetim.dart';
 import '../../core/kurallar/sinirlar.dart';
 import '../../core/tema.dart';
 import '../../data/ayarlar.dart';
 import '../../data/defter.dart';
 import '../../data/depo.dart';
+import '../../data/foto_sec.dart';
 import '../../domain/girdiler.dart';
 import '../../domain/kayitlar.dart';
 import '../ortak/alanlar.dart';
+import '../ortak/cihaz_sec.dart';
+import '../ortak/fotograflar.dart';
 import '../ortak/kapsam.dart';
 import '../ortak/parcalar.dart';
 import '../stok/cihaz_sayfasi.dart';
 import 'imza_alani.dart';
 import 'okuyucu_sayfasi.dart';
-
-const _bilinenModeller = [
-  'iPhone 11', 'iPhone 12', 'iPhone 13', 'iPhone 14', 'iPhone 15', //
-  'Galaxy A54', 'Galaxy S23', 'Redmi Note 13',
-];
 
 /// Üç adımlı alış: cihaz, fiyat ve satıcı, imza. Her değişiklik taslağa
 /// yazılır; uygulama kapanırsa form kaldığı yerden açılır (A-8).
@@ -43,6 +40,7 @@ class _AlisSayfasiState extends State<AlisSayfasi> {
 
   late final _kimlik = TextEditingController(text: _t.kimlik);
   late final _model = TextEditingController(text: _t.model);
+  late final _hafiza = TextEditingController(text: _t.hafiza);
   late final _renk = TextEditingController(text: _t.renk);
   late final _pil = TextEditingController(text: _t.pil);
   late final _alis = TextEditingController(text: _t.alis);
@@ -65,7 +63,7 @@ class _AlisSayfasiState extends State<AlisSayfasi> {
   void initState() {
     super.initState();
     final eski = _a.taslak;
-    _geriGeldi = eski != null;
+    _geriGeldi = eski != null || _d.fotolari(taslakCihaz).isNotEmpty;
     _t = eski ?? AlisTaslagi();
     _imza.addListener(() {
       if (_imzaHatasi != null) setState(() => _imzaHatasi = null);
@@ -74,7 +72,7 @@ class _AlisSayfasiState extends State<AlisSayfasi> {
 
   @override
   void dispose() {
-    for (final k in [_kimlik, _model, _renk, _pil, _alis, _etiket, _ad, _tel, _kimlikNo, _not]) {
+    for (final k in [_kimlik, _model, _hafiza, _renk, _pil, _alis, _etiket, _ad, _tel, _kimlikNo, _not]) {
       k.dispose();
     }
     _imza.dispose();
@@ -88,6 +86,21 @@ class _AlisSayfasiState extends State<AlisSayfasi> {
       _hata = null;
     });
     unawaited(_a.taslakYaz(_t));
+  }
+
+  /// Önceki modelin hafızası veya rengi yeni modelde yoksa silinir.
+  void _modelDegis(String s) {
+    if (katalogda(s) != null) {
+      if (!hafizasiOlur(s) || !hafizalari(s).contains(_t.hafiza)) {
+        _hafiza.clear();
+        _t.hafiza = null;
+      }
+      if (!renkleri(s).contains(_t.renk)) {
+        _renk.clear();
+        _t.renk = '';
+      }
+    }
+    _degis(() => _t.model = s);
   }
 
   String? _h(String? hata) => _denendi ? hata : null;
@@ -182,6 +195,7 @@ class _AlisSayfasiState extends State<AlisSayfasi> {
 
   Future<void> _sifirla() async {
     await _a.taslakYaz(null);
+    if (!mounted || !await dene(context, _d.taslakFotoSil)) return;
     if (mounted) {
       await Navigator.of(context).pushReplacement(
         MaterialPageRoute<void>(builder: (_) => const AlisSayfasi()),
@@ -280,11 +294,6 @@ class _AlisSayfasiState extends State<AlisSayfasi> {
     final stoktaki = _d.stoktaki(_t.kimlik);
     final gecerli = _t.kimlikHatasi == null;
     final eski = gecerli && stoktaki == null ? _d.gecmisi(_t.kimlik).firstOrNull : null;
-    final modeller = {..._d.sonModeller.take(6), ..._bilinenModeller}.where(
-      (m) =>
-          m != _t.model &&
-          m.toLowerCase().contains(_t.model.trim().toLowerCase()),
-    );
     return [
       if (!gecerli)
         Material(
@@ -372,38 +381,37 @@ class _AlisSayfasiState extends State<AlisSayfasi> {
         ),
       if (gecerli && !_t.seriIle && stoktaki == null) _sorgu(),
       const SizedBox(height: 16),
-      Alan(
-        ad: 'Model',
+      ModelAlani(
         kontrol: _model,
-        enCok: Sinir.adEnCok,
-        buyukHarf: TextCapitalization.words,
+        ilkTur: _t.seriIle ? CihazTuru.tablet : CihazTuru.telefon,
         hata: _h(_t.modelHatasi),
-        degisti: (s) => _degis(() => _t.model = s),
-        bitti: TextInputAction.done,
+        degisti: _modelDegis,
       ),
-      const SizedBox(height: 8),
-      Wrap(
-        spacing: 8,
-        children: [
-          for (final m in modeller.take(6))
-            ActionChip(
-              label: Text(m),
-              onPressed: () {
-                _model.text = m;
-                FocusScope.of(context).unfocus();
-                _degis(() => _t.model = m);
-              },
-            ),
+      if (_t.modelHatasi == null) ...[
+        const SizedBox(height: 16),
+        if (hafizasiOlur(_t.model)) ...[
+          OzellikSec(
+            key: const ValueKey('hafiza'),
+            ad: 'Hafıza',
+            secenekler: hafizalari(_t.model),
+            kontrol: _hafiza,
+            degisti: (s) => _degis(() => _t.hafiza = s.isEmpty ? null : s),
+          ),
+          const SizedBox(height: 16),
         ],
-      ),
+        OzellikSec(
+          key: const ValueKey('renk'),
+          ad: 'Renk',
+          secenekler: renkleri(_t.model),
+          kontrol: _renk,
+          enCok: 30,
+          degisti: (s) => _degis(() => _t.renk = s),
+        ),
+      ],
       const SizedBox(height: 16),
-      Text('Hafıza', style: Yazi.govde.copyWith(fontWeight: FontWeight.w500)),
-      const SizedBox(height: 4),
-      Secim(
-        secenekler: {for (final g in ['64', '128', '256', '512']) '$g GB': g, '1 TB': '1 TB'},
-        secili: _t.hafiza,
-        sec: (s) => _degis(() => _t.hafiza = _t.hafiza == s ? null : s),
-      ),
+      Text('Cihazın fotoğrafları (isterseniz)', style: Yazi.govde.copyWith(fontWeight: FontWeight.w500)),
+      const SizedBox(height: 8),
+      const FotoSeridi(taslakCihaz),
     ];
   }
 
@@ -478,14 +486,12 @@ class _AlisSayfasiState extends State<AlisSayfasi> {
         shape: const Border(),
         collapsedShape: const Border(),
         maintainState: true,
-        initiallyExpanded: [_t.etiket, _t.renk, _t.pil, _t.aciklama].any((s) => s.isNotEmpty),
-        title: Text('Etiket fiyatı, renk, pil, not', style: Yazi.govde),
+        initiallyExpanded: [_t.etiket, _t.pil, _t.aciklama].any((s) => s.isNotEmpty),
+        title: Text('Etiket fiyatı, pil, not', style: Yazi.govde),
         subtitle: Text('Sonra da yazılabilir', style: Yazi.kucuk),
         childrenPadding: const EdgeInsets.fromLTRB(14, 4, 14, 14),
         children: [
           Alan(ad: 'Etiket fiyatı', kontrol: _etiket, para: true, hata: _h(_t.etiketHatasi), degisti: (s) => _degis(() => _t.etiket = s)),
-          const SizedBox(height: 16),
-          Alan(ad: 'Renk', kontrol: _renk, enCok: 30, buyukHarf: TextCapitalization.sentences, degisti: (s) => _degis(() => _t.renk = s)),
           const SizedBox(height: 16),
           Alan(ad: 'Pil sağlığı (%)', kontrol: _pil, klavye: TextInputType.number, bicim: [RakamAlani()], enCok: 3, hata: _h(pilHatasi(_t.pil)), degisti: (s) => _degis(() => _t.pil = s)),
           const SizedBox(height: 16),
@@ -563,17 +569,8 @@ class _AlisSayfasiState extends State<AlisSayfasi> {
 
   Future<void> _fotoCek() async {
     try {
-      final f = await ImagePicker().pickImage(
-        source: ImageSource.camera,
-        maxWidth: 1400,
-        maxHeight: 1400,
-        imageQuality: 70,
-      );
-      if (f == null) return;
-      final b = await f.readAsBytes();
-      // Kameranın bıraktığı ara dosya telefonda kalmasın.
-      await File(f.path).delete();
-      if (mounted) setState(() => _foto = b);
+      final l = await fotoSec(kamera: true, kenar: 1400, kalite: 70);
+      if (l.isNotEmpty && mounted) setState(() => _foto = l.first);
     } on Exception {
       if (mounted) bildir(context, 'Fotoğraf çekilemedi. Kamera iznini kontrol edin.');
     }

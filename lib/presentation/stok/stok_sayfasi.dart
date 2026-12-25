@@ -1,24 +1,19 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/bicim.dart';
+import '../../core/katalog.dart';
 import '../../core/tema.dart';
 import '../../data/defter.dart';
 import '../../domain/kayitlar.dart';
 import '../alis/alis_sayfasi.dart';
 import '../ortak/etiket.dart';
+import '../ortak/fotograflar.dart';
 import '../ortak/kapsam.dart';
 import '../ortak/parcalar.dart';
 import '../ozet/ozet_sayfasi.dart';
 import 'cihaz_sayfasi.dart';
 
 enum StokSuzgec { tumu, bekleyen, fiyatsiz, satilan }
-
-/// Büyük-küçük harf ve Türkçe harf farkı aramayı bozmaz.
-String aramaBicimi(String s) {
-  const es = {'İ': 'i', 'I': 'i', 'ı': 'i', 'ş': 's', 'Ş': 's', 'ğ': 'g', 'Ğ': 'g',
-    'ü': 'u', 'Ü': 'u', 'ö': 'o', 'Ö': 'o', 'ç': 'c', 'Ç': 'c'}; //
-  return s.split('').map((c) => es[c] ?? c).join().toLowerCase();
-}
 
 bool aramayaUyar(Cihaz c, String aranan) {
   final parcalar = aramaBicimi(aranan).split(' ').where((s) => s.isNotEmpty);
@@ -63,6 +58,7 @@ class _StokSayfasiState extends State<StokSayfasi> {
     final liste = _ara.text.trim().isEmpty
         ? hepsi
         : hepsi.where((c) => aramayaUyar(c, _ara.text)).toList();
+    final fotolu = liste.any((c) => d.fotolari(c.id).isNotEmpty);
     final yatay = MediaQuery.textScalerOf(context).scale(1) < 1.4;
 
     return SafeArea(
@@ -123,7 +119,13 @@ class _StokSayfasiState extends State<StokSayfasi> {
                       itemCount: liste.length,
                       separatorBuilder: (_, _) => const Divider(indent: 16),
                       itemBuilder: (_, i) =>
-                          _Satir(liste[i], key: ValueKey(liste[i].id), gizli: gizli, yatay: yatay),
+                          _Satir(
+                            liste[i],
+                            key: ValueKey(liste[i].id),
+                            gizli: gizli,
+                            yatay: yatay,
+                            fotolu: fotolu,
+                          ),
                     ),
             ),
           ),
@@ -154,10 +156,19 @@ class _StokSayfasiState extends State<StokSayfasi> {
 }
 
 class _Satir extends StatelessWidget {
-  const _Satir(this.c, {super.key, required this.gizli, required this.yatay});
+  const _Satir(
+    this.c, {
+    super.key,
+    required this.gizli,
+    required this.yatay,
+    required this.fotolu,
+  });
   final Cihaz c;
   final bool gizli;
   final bool yatay;
+
+  /// Listede fotoğraflı cihaz varsa hepsi aynı hizada başlar.
+  final bool fotolu;
 
   @override
   Widget build(BuildContext context) {
@@ -166,11 +177,11 @@ class _Satir extends StatelessWidget {
     final uzun = c.stokta && d.bekliyor(c);
     final ayrinti = [
       ?c.renk,
-      if (c.pil != null) 'Pil %${c.pil}',
+      if (c.pil != null) 'Pil\u00A0%${c.pil}',
       if (c.satildi) '${kacGun(c.satis!.tarih, d.saat())} satıldı',
-      if (c.stokta && !gizli && !uzun) gun == 0 ? 'bugün alındı' : '$gun gün',
+      if (c.stokta && !gizli && !uzun) gun == 0 ? 'bugün alındı' : '$gun\u00A0gün',
     ].join(' · ');
-    final sol = Column(
+    final yazi = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(c.baslik, style: Yazi.guclu),
@@ -182,6 +193,15 @@ class _Satir extends StatelessWidget {
           ),
       ],
     );
+    final sol = !fotolu
+        ? yazi
+        : Row(
+            children: [
+              KucukFoto(d.fotolari(c.id).firstOrNull, boyut: 48),
+              const SizedBox(width: 12),
+              Expanded(child: yazi),
+            ],
+          );
     final fiyat = c.satildi
         ? Text(para(c.satis!.fiyat), style: Yazi.guclu)
         : c.etiket == null

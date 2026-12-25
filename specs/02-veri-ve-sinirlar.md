@@ -11,6 +11,7 @@
 | `dukkanlar/{uid}/sayac/toplam` | Kayıt sayıları, sınır denetimi için | Sahibi |
 | `vitrin/{adres}` | Dükkânın adı, ilçesi, WhatsApp numarası, açık mı | Herkes |
 | `vitrin/{adres}/ilanlar/{cihazId}` | Model, hafıza, renk, durum, pil, fiyat, küçük fotoğraf | Herkes |
+| Yalnızca telefon (şimdilik) | Cihaz fotoğrafları. Vitrin yapılınca yalnızca kapağın küçüğü yayımlanır | Telefonu kullanan |
 | Yalnızca telefon | T.C. kimlik no, kimlik fotoğrafı, imza, tutanak PDF'i | Telefonu kullanan |
 
 ## 2. Hesap kuralları
@@ -40,6 +41,7 @@ Tek kaynak `lib/core/kurallar/`. Aynı sınır Firestore kurallarında da vardı
 | İade satırı | Cihaz başına 20 |
 | Tarih | En çok 24 saat ileri, 5 yıl geri |
 | Vitrin adresi | 3-30, küçük harf, rakam, tire. Yasaklı adlar listesi var |
+| Cihaz fotoğrafı | Cihaz başına 6, uzun kenar 1280, liste için ayrıca 320. JPEG |
 | Vitrin fotoğrafı | İlan başına 1, hedef 80 KB, en çok 100 KB, yalnızca JPEG, konum bilgisi silinmiş |
 | Logo | En çok 50 KB |
 
@@ -58,6 +60,10 @@ Görünmeyen denetim karakterleri silinir. Tek satırlık alanda satır sonu bo�
 Sınır dolunca yeni kayıt eklenmez, ekranda hangi sınır olduğu yazar. Eski kayıtlar görülmeye ve düzenlenmeye devam eder.
 
 Firestore kuralı sayı saymaz. Bu yüzden her ekleme, `sayac` belgesini aynı toplu yazmada tam 1 artırmak zorundadır; kural bunu `getAfter()` ile denetler. Toplu yazma internetsiz de çalışır, `transaction` çalışmaz; bu işlerde `transaction` kullanılmaz.
+
+### Cihaz listesi
+
+`lib/core/katalog.dart` içindedir. Apple adları, hafıza ve renkleri support.apple.com sayfalarından; diğer markaların adları Google Play'in herkese açık cihaz listesinden alındı (Aralık 2026). Diğer markalarda hafıza ve renk genel seçeneklerdir, modele göre doğrulanmadı. Yeni model çıktıkça satır eklenir; eklenmese de elle yazılabildiği için alış durmaz.
 
 ### Telefondaki kayıt
 

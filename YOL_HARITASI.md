@@ -65,7 +65,7 @@ Hindistan, Endonezya, Bangladeş, Meksika ve Türkiye'deki benzer uygulamaların
 | Platform | Flutter, önce yalnızca Android | Rakiplerin çoğu iPhone'da |
 | Altyapı | Firebase, kart istemeyen plan. Deneme ve yayın için iki ayrı proje | Bütçe sıfır |
 | Giriş | Yalnızca Google hesabı | Şifre unutma ve şifre çalma derdi yok. SMS ile giriş kartlı plan istiyor |
-| Fotoğraf | İlan başına bir küçük fotoğraf, veritabanında | Firebase'in dosya deposu kart istiyor |
+| Fotoğraf | Telefonda cihaz başına 6. Vitrinde ilan başına bir küçük fotoğraf, veritabanında | Firebase'in dosya deposu kart istiyor |
 | Kimlik bilgisi | Yalnızca telefonda | Sızarsa en çok zarar verecek bilgi |
 | Çalışma biçimi | Önce yazılı söz (`specs/`), sonra kod, sonra test | Kontak ve Kareli'de işleyen düzen |
 
@@ -111,8 +111,9 @@ Bir aşama bitmeden sonrakine geçilmez. Kodlar [01-urun.md](specs/01-urun.md) v
 
 **Bitti sayılır:** Başka hesap hiçbir yoldan veri okuyamaz. Uçak modunda girilen 20 kayıt eksiksiz gider. 5.000 cihazlı hesapta liste 1 saniyede açılır.
 
-### Aşama 3: Alış, satış, kâr, veresiye (A, S, V, O-1, G-9)
+### Aşama 3: Alış, satış, kâr, veresiye (A, S, V, O-1, G-9, G-17)
 - [x] IMEI okutma, alış, imza, tutanak. Barkod gerçek telefonda denenecek.
+- [x] Marka ve model listesi, cihaz fotoğrafları. Kamera ve galeri gerçek telefonda denenecek.
 - [x] Masraf, satış, takas, iade, veresiye, aylık özet.
 
 **Bitti sayılır:** `kar_ornekleri.json` içindeki bütün örnekler tutar. Gerçek bir telefon alıştan satışa kadar girilir.

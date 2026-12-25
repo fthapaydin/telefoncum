@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
@@ -9,6 +11,7 @@ import 'core/tema.dart';
 import 'data/ayarlar.dart';
 import 'data/defter.dart';
 import 'data/depo.dart';
+import 'data/foto_sec.dart';
 import 'data/ornek_dukkan.dart';
 import 'presentation/kabuk.dart';
 import 'presentation/ortak/kapsam.dart';
@@ -41,6 +44,7 @@ Future<(Defter, Ayarlar)> _ac() async {
     await ornekDoldur(defter);
     await tercih.setBool('ornek_dolu', true);
   }
+  unawaited(yarimFotoAl(defter, ayarlar));
   return (defter, ayarlar);
 }
 

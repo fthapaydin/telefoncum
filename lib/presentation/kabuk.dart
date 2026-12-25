@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/tema.dart';
@@ -31,14 +32,19 @@ class KabukState extends State<Kabuk> {
       if (!gitti) ac(0);
     },
     child: Scaffold(
-      body: IndexedStack(
-        index: _sekme,
-        children: [
-          OzetSayfasi(sekmeAc: ac),
-          StokSayfasi(suzgec: _suzgec, suzgecSec: (s) => setState(() => _suzgec = s)),
-          const VeresiyeSayfasi(),
-          const DukkanimSayfasi(),
-        ],
+      // Özet kendi koyu başlığı için beyaz yazı ister; diğer sekmelerde saat ve
+      // pil açık zeminde okunmalı.
+      body: AnnotatedRegion(
+        value: SystemUiOverlayStyle.dark.copyWith(statusBarColor: Colors.transparent),
+        child: IndexedStack(
+          index: _sekme,
+          children: [
+            OzetSayfasi(sekmeAc: ac),
+            StokSayfasi(suzgec: _suzgec, suzgecSec: (s) => setState(() => _suzgec = s)),
+            const VeresiyeSayfasi(),
+            const DukkanimSayfasi(),
+          ],
+        ),
       ),
       bottomNavigationBar: _cubuk(),
     ),

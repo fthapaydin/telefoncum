@@ -61,7 +61,9 @@ ALIŞ 1/3               ALIŞ 2/3               ALIŞ 3/3
 Ekranların bugünkü hâli `test/goruntu/` klasöründedir. Buradaki sayılar örnektir. Göz simgesi "Müşteri yanımda" düğmesidir (H-5); çizimde emoji, uygulamada çizgi simgedir.
 
 - **Cihaz sayfası:** üstte etiket, altında alış, masraflar, kâr; en altta "Sat" düğmesi. Vitrin anahtarı aynı sayfada.
+- **Alış 1. adım:** model kutusu, altında marka ve model listesi. Model seçilince o modelin hafıza ve renkleri çıkar, en altta fotoğraf vardır.
 - **Alış 3. adım:** kimlik bilgisi (isteğe bağlı) üstte, imza en altta; imza son iştir. Eksik uyarısı düğmenin hemen üstünde çıkar.
+- **Stok:** bir cihazda bile fotoğraf varsa bütün satırlarda kare yer ayrılır, yazılar aynı hizada başlar. Hiçbirinde yoksa boş kare gösterilmez.
 - **Satış:** tek sayfa. Fiyat yazılırken kâr altında canlı değişir. Takas ve veresiye kapalı gelir, dokununca açılır.
 - **Veresiye:** kişi, kalan borç, gün. Kişiye dokununca hareketleri görünür.
 - **Dükkânım:** vitrin, karekod, yedek, abonelik, destek, ayarlar.

@@ -7,8 +7,13 @@ import '../../domain/girdiler.dart';
 import '../stok/cihaz_sayfasi.dart';
 import 'kapsam.dart';
 
-Future<T?> git<T>(BuildContext c, Widget sayfa) =>
-    Navigator.of(c).push<T>(MaterialPageRoute(builder: (_) => sayfa));
+Future<T?> git<T>(BuildContext c, Widget sayfa) {
+  klavyeKapat();
+  return Navigator.of(c).push<T>(MaterialPageRoute(builder: (_) => sayfa));
+}
+
+/// Kapatılmazsa geri dönünce eski kutunun klavyesi yeniden açılır ve formu örter.
+void klavyeKapat() => FocusManager.instance.primaryFocus?.unfocus();
 
 void bildir(BuildContext c, String yazi, {String? dugme, VoidCallback? islem}) =>
     ScaffoldMessenger.of(c)
@@ -257,8 +262,9 @@ class HataKutusu extends StatelessWidget {
 }
 
 /// Alttan açılan küçük form.
-Future<T?> altSayfa<T>(BuildContext c, String baslik, WidgetBuilder icerik) =>
-    showModalBottomSheet<T>(
+Future<T?> altSayfa<T>(BuildContext c, String baslik, WidgetBuilder icerik) {
+  klavyeKapat();
+  return showModalBottomSheet<T>(
       context: c,
       isScrollControlled: true,
       useSafeArea: true,
@@ -281,6 +287,7 @@ Future<T?> altSayfa<T>(BuildContext c, String baslik, WidgetBuilder icerik) =>
         ),
       ),
     );
+}
 
 /// Geri dönüşü zor işlerden önce sorar.
 Future<bool> onayla(

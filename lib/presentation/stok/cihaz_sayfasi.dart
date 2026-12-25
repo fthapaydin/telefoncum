@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/bicim.dart';
+import '../../core/katalog.dart';
 import '../../core/kurallar/denetim.dart';
 import '../../core/kurallar/sinirlar.dart';
 import '../../core/tema.dart';
@@ -11,7 +12,9 @@ import '../../domain/hesap.dart';
 import '../../domain/kayitlar.dart';
 import '../alis/tutanak_paylas.dart';
 import '../ortak/alanlar.dart';
+import '../ortak/cihaz_sec.dart';
 import '../ortak/etiket.dart';
+import '../ortak/fotograflar.dart';
 import '../ortak/kapsam.dart';
 import '../ortak/parcalar.dart';
 import '../ozet/ozet_sayfasi.dart';
@@ -80,6 +83,10 @@ class CihazSayfasi extends StatelessWidget {
                   Text('Satıldı · ${tarihYaz(c.satis!.tarih, simdi: d.saat())}', style: Yazi.guclu)
                 else
                   _etiket(context, c, gizli),
+                if (!gizli || d.fotolari(c.id).isNotEmpty) ...[
+                  const SizedBox(height: 14),
+                  FotoSeridi(c.id, salt: gizli),
+                ],
               ],
             ),
           ),
@@ -548,7 +555,7 @@ class _CihazDuzeltSayfasiState extends State<CihazDuzeltSayfasi> {
         _c.id,
         (c) => c.degistir(
           model: temizle(_model.text),
-          hafiza: () => bosNull(_hafiza),
+          hafiza: () => hafizasiOlur(_model.text) ? bosNull(_hafiza) : null,
           renk: () => bosNull(_renk),
           pil: () => int.tryParse(_pil.text),
           // İmzalı tutanaktaki bilgi sonradan değişmez.
@@ -571,9 +578,10 @@ class _CihazDuzeltSayfasiState extends State<CihazDuzeltSayfasi> {
         padding: const EdgeInsets.all(16),
         children: [
           for (final a in [
-            Alan(ad: 'Model', kontrol: _model, enCok: 60, degisti: yenile, hata: _h(adHatasi(_model.text, alan: 'Model'))),
-            Alan(ad: 'Hafıza', kontrol: _hafiza, enCok: 20),
-            Alan(ad: 'Renk', kontrol: _renk, enCok: 30, buyukHarf: TextCapitalization.sentences),
+            ModelAlani(kontrol: _model, degisti: yenile, hata: _h(adHatasi(_model.text, alan: 'Model'))),
+            if (hafizasiOlur(_model.text))
+              OzellikSec(ad: 'Hafıza', secenekler: hafizalari(_model.text), kontrol: _hafiza, degisti: yenile),
+            OzellikSec(ad: 'Renk', secenekler: renkleri(_model.text), kontrol: _renk, enCok: 30, degisti: yenile),
             Alan(ad: 'Pil sağlığı (%)', kontrol: _pil, klavye: TextInputType.number, bicim: [RakamAlani()], enCok: 3, degisti: yenile, hata: _h(pilHatasi(_pil.text))),
             if (_c.tutanak)
               Text(

@@ -46,6 +46,30 @@ void main() {
     await cek(t, '7_satis');
   });
 
+  testWidgets('fotoğraflar', (t) async {
+    final (d, _) = await baslat(t);
+    final c = d.stok.firstWhere((c) => c.model == 'iPhone 14 Pro');
+    await t.runAsync(() => d.fotolarEkle(c.id, [ornekFoto(90, 70, 120), ornekFoto(40, 90, 80)]));
+    // Görsel gerçek zamanda çözülür.
+    Future<void> coz() async {
+      await t.pumpAndSettle();
+      await bekle(t);
+      for (final e in find.byType(Image).evaluate()) {
+        await t.runAsync(() => precacheImage((e.widget as Image).image, e));
+      }
+    }
+
+    await t.tap(sekmeDugmesi('Stok'));
+    await coz();
+    await cek(t, '12_stok_fotolu');
+    await bas(t, find.text('iPhone 14 Pro 256\u00A0GB'));
+    await coz();
+    await cek(t, '12_cihaz_fotolu');
+    await bas(t, find.bySemanticsLabel('2. fotoğrafı aç'));
+    await coz();
+    await cek(t, '12_foto');
+  });
+
   testWidgets('alış', (t) async {
     await baslat(t);
     await bas(t, find.text('+ Alış'));
@@ -53,6 +77,17 @@ void main() {
     await yaz(t, 'IMEI', ornekImei(900));
     await yaz(t, 'Model', 'iPhone 13');
     await cek(t, '8_alis_1b');
+    await t.drag(find.byType(ListView).hitTestable().last, const Offset(0, -900));
+    await cek(t, '8_alis_1c');
+    await bas(t, find.text('Marka ve model listesi'));
+    await cek(t, '11_marka');
+    await bas(t, find.text('Samsung'));
+    await cek(t, '11_model');
+    await t.enterText(find.byType(TextField).hitTestable().first, 's23');
+    await cek(t, '11_ara');
+    await t.tap(find.text('"s23" olarak yaz'));
+    await t.pumpAndSettle();
+    await yaz(t, 'Model', 'iPhone 13');
     await bas(t, find.text('Devam'));
     await yaz(t, 'Alış fiyatı', '20000');
     await yaz(t, 'Satan kişinin adı', 'Veli Kaya');

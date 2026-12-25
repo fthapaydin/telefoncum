@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -24,6 +25,9 @@ void main() {
   ]) {
     testWidgets('bütün ekranlar sığar: $ad', (t) async {
       final (d, a) = await baslat(t, boyut: boyut, yazi: yazi);
+      final fotolu = d.stok.firstWhere((c) => c.model == 'iPhone 14 Pro');
+      await t.runAsync(() => d.fotolarEkle(fotolu.id, [ornekFoto(90, 60, 120), ornekFoto(20, 20, 20)]));
+      await t.pumpAndSettle();
       Future<void> kaydir() async {
         final l = find.byType(ListView).hitTestable();
         if (l.evaluate().isEmpty) return;
@@ -64,6 +68,17 @@ void main() {
       await bas(t, find.textContaining('Stokta '));
       await bas(t, find.text('iPhone 14 Pro 256\u00A0GB'));
       await kaydir();
+      await bas(t, find.bySemanticsLabel('2. fotoğrafı aç'));
+      expect(find.text('2 / 2'), findsOneWidget);
+      await bas(t, find.byTooltip('Fotoğrafı sil'));
+      await bas(t, find.text('Vazgeç'));
+      await t.tap(find.byType(BackButton));
+      await t.pumpAndSettle();
+      await bas(t, find.byTooltip('Diğer işlemler'));
+      await bas(t, find.text('Bilgileri düzelt'));
+      await kaydir();
+      await t.tap(find.byType(BackButton));
+      await t.pumpAndSettle();
       await bas(t, find.text('Sat'));
       await bas(t, find.widgetWithText(SwitchListTile, 'Takas var'));
       await bas(t, find.widgetWithText(SwitchListTile, 'Veresiye'));
@@ -82,9 +97,19 @@ void main() {
       await bas(t, find.text('+ Alış'));
       await kaydir();
       await yaz(t, 'IMEI', ornekImei(900));
-      await yaz(t, 'Model', 'iPhone 13');
+      await bas(t, find.text('Marka ve model listesi'));
+      await kaydir();
+      await bas(t, find.text('Apple'));
+      await kaydir();
+      await t.enterText(find.byType(TextField).last, 'galaxy tab');
+      await t.pumpAndSettle();
+      await kaydir();
+      await bas(t, find.textContaining('olarak yaz'));
+      await bas(t, find.text('Fotoğraf ekle'));
+      nav.pop();
+      await t.pumpAndSettle();
       await bas(t, find.text('Devam'));
-      await bas(t, find.textContaining('Etiket fiyatı, renk'));
+      await bas(t, find.textContaining('Etiket fiyatı, pil'));
       await kaydir();
       await yaz(t, 'Alış fiyatı', '20000');
       await bas(t, find.text('Devam'));
@@ -137,6 +162,20 @@ void main() {
     denetle('satış');
   });
 
+  testWidgets('saat ve pil yazısı her sekmede okunur', (t) async {
+    await baslat(t);
+    for (final (s, yazi) in [
+      ('Stok', Brightness.dark),
+      ('Özet', Brightness.light),
+      ('Veresiye', Brightness.dark),
+      ('Dükkânım', Brightness.dark),
+    ]) {
+      await t.tap(sekmeDugmesi(s));
+      await t.pumpAndSettle();
+      expect(SystemChrome.latestStyle!.statusBarIconBrightness, yazi, reason: s);
+    }
+  });
+
   testWidgets('H-5 seçim uygulama yeniden açılınca korunur', (t) async {
     final (_, a) = await baslat(t);
     a.musteriYanimda = true;
@@ -162,7 +201,7 @@ void main() {
     expect(find.textContaining('IMEI hatalı'), findsOneWidget);
     await yaz(t, 'IMEI', '490154203237518');
     await yaz(t, 'Model', 'iPhone 13');
-    await bas(t, find.text('128'));
+    await bas(t, find.text('128 GB'));
     await bas(t, find.text('Devam'));
 
     await yaz(t, 'Alış fiyatı', '20000');
@@ -227,6 +266,103 @@ void main() {
     await t.pumpAndSettle();
     expect(find.byIcon(Icons.check), findsOneWidget);
     expect(t.widget<EditableText>(kutu).focusNode.hasFocus, isTrue);
+  });
+
+  testWidgets('A-9 marka, model, hafıza ve renk listeden seçilir', (t) async {
+    final (d, _) = await baslat(t, dolu: false);
+    await bas(t, find.text('+ Alış'));
+    await yaz(t, 'IMEI', '490154203237518');
+    expect(find.text('Hafıza'), findsNothing);
+
+    await bas(t, find.text('Marka ve model listesi'));
+    await bas(t, find.text('Apple'));
+    await bas(t, find.text('iPhone 15'));
+    final imei = find.descendant(of: find.widgetWithText(Alan, 'IMEI'), matching: find.byType(EditableText));
+    expect(t.widget<EditableText>(imei).focusNode.hasFocus, isFalse, reason: 'klavye formu örtmesin');
+    await bas(t, find.text('512 GB'));
+    await bas(t, find.text('Pembe'));
+    // Yeni modelde olmayan renk ve hafıza silinir, olan kalır.
+    await bas(t, find.text('Marka ve model listesi'));
+    await t.enterText(find.byType(TextField).hitTestable().first, 'iphone 13');
+    await t.pumpAndSettle();
+    await bas(t, find.text('iPhone 13'));
+    expect(t.widget<ChoiceChip>(find.widgetWithText(ChoiceChip, '512 GB')).selected, isTrue);
+    expect(t.widget<ChoiceChip>(find.widgetWithText(ChoiceChip, 'Pembe')).selected, isTrue);
+    await bas(t, find.text('Marka ve model listesi'));
+    await bas(t, find.text('Apple'));
+    await bas(t, find.text('iPhone XR'));
+    expect(find.text('512 GB'), findsNothing);
+
+    await bas(t, find.text('128 GB'));
+    await bas(t, find.text('Mercan'));
+    await bas(t, find.text('Devam'));
+    await yaz(t, 'Alış fiyatı', '9000');
+    await bas(t, find.text('Devam'));
+    await bas(t, find.text('İmzasız kaydet'));
+    final c = d.stok.single;
+    expect((c.model, c.hafiza, c.renk), ('iPhone XR', '128 GB', 'Mercan'));
+  });
+
+  testWidgets('A-9 listede olmayan model, hafıza ve renk elle yazılır', (t) async {
+    final (d, _) = await baslat(t, dolu: false);
+    await bas(t, find.text('+ Alış'));
+    await yaz(t, 'IMEI', '490154203237518');
+    await bas(t, find.text('Marka ve model listesi'));
+    await bas(t, find.text('Listede yok, elle yazacağım'));
+    await t.enterText(find.byType(TextField).hitTestable().first, 'Kaan N1');
+    await t.pumpAndSettle();
+    await bas(t, find.text('"Kaan N1" olarak yaz'));
+    await bas(t, find.text('Başka').first);
+    await yaz(t, 'Hafıza (elle)', '16 GB');
+    await bas(t, find.text('Başka').last);
+    await yaz(t, 'Renk (elle)', 'Bej');
+    await bas(t, find.text('Devam'));
+    await yaz(t, 'Alış fiyatı', '1000');
+    await bas(t, find.text('Devam'));
+    await bas(t, find.text('İmzasız kaydet'));
+    final c = d.stok.single;
+    expect((c.model, c.hafiza, c.renk), ('Kaan N1', '16 GB', 'Bej'));
+  });
+
+  testWidgets('A-9 liste içinde geri tuşu önce markalara döner', (t) async {
+    await baslat(t, dolu: false);
+    await bas(t, find.text('+ Alış'));
+    await bas(t, find.text('Marka ve model listesi'));
+    await bas(t, find.text('Saat'));
+    await bas(t, find.text('Samsung'));
+    expect(find.text('Galaxy Watch7'), findsOneWidget);
+    await t.binding.handlePopRoute();
+    await t.pumpAndSettle();
+    expect(find.text('Apple'), findsOneWidget);
+    await t.binding.handlePopRoute();
+    await t.pumpAndSettle();
+    expect(find.text('Alış: cihaz'), findsOneWidget);
+  });
+
+  testWidgets('A-10 müşteri fotoğrafa bakar, ekleyip silemez', (t) async {
+    final (d, a) = await baslat(t);
+    final c = d.stok.firstWhere((c) => c.model == 'iPhone 14 Pro');
+    await t.runAsync(() => d.fotolarEkle(c.id, [ornekFoto(90, 60, 120), ornekFoto(1, 1, 1)]));
+    a.musteriYanimda = true;
+    await t.pumpAndSettle();
+    await t.tap(sekmeDugmesi('Stok'));
+    await t.pumpAndSettle();
+    await bas(t, find.text('iPhone 14 Pro 256\u00A0GB'));
+    expect(find.bySemanticsLabel('Fotoğraf ekle'), findsNothing);
+    await bas(t, find.bySemanticsLabel('2. fotoğrafı aç'));
+    expect(find.byTooltip('Fotoğrafı sil'), findsNothing);
+    expect(find.text('Kapak yap'), findsNothing);
+    a.musteriYanimda = false;
+    final id = d.fotolari(c.id)[1];
+    await t.tap(find.byType(BackButton));
+    await t.pumpAndSettle();
+    await bas(t, find.bySemanticsLabel('2. fotoğrafı aç'));
+    await bas(t, find.text('Kapak yap'));
+    expect(d.fotolari(c.id).first, id);
+    expect(find.text('1 / 2'), findsOneWidget);
+    await bas(t, find.byTooltip('Fotoğrafı sil'));
+    await bas(t, find.text('Sil'));
+    expect(d.fotolari(c.id), hasLength(1));
   });
 
   testWidgets('A-8 yarım kalan alış kaldığı adımdan açılır', (t) async {

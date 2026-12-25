@@ -20,8 +20,9 @@
 | G-14 | Güvenli bağlantı | Yalnızca `https` açılır. Vitrin sayfasında içerik güvenlik başlıkları vardır, yazılar HTML olarak yorumlanmaz | ⬜ |
 | G-15 | Sırlar depoya girmez | Anahtar, şifre, `key.properties` ve servis hesabı dosyası Git'e girmez. Her commit öncesi denetlenir | ✅ |
 | G-16 | Hesap silme yarım kalmaz | Silinemeyen kayıt varsa hesap silinmez, kullanıcıya söylenir | ⬜ |
+| G-17 | Fotoğrafta gizli bilgi kalmaz | Seçilen görsel baştan JPEG yazılır; konum ve telefon bilgisi silinir, fotoğraf olmayan dosya reddedilir. Kameranın ve galerinin önbellekte bıraktığı asıl dosya silinir | 🟡 |
 
-G-1, G-2, G-3, G-7 ve G-9 öykünücüde denendi, henüz hiçbir Firebase projesine yüklenmedi. G-9'da reddedilen satışın telefoncuya gösterilmesi Firebase bağlanınca yapılacak. G-12'de otomatik yedek kapatıldı, gerçek telefonda denenmedi.
+G-1, G-2, G-3, G-7 ve G-9 öykünücüde denendi, henüz hiçbir Firebase projesine yüklenmedi. G-9'da reddedilen satışın telefoncuya gösterilmesi Firebase bağlanınca yapılacak. G-17 testlerle ve öykünücüde denendi, gerçek telefonda denenmedi. G-12'de otomatik yedek kapatıldı, gerçek telefonda denenmedi.
 
 Sayaç belgesi (`sayac/`) hesap silinince de kalır: silinebilseydi sınır sıfırlanırdı. İçinde kayıt sayısı ve rastgele bir belge kimliği vardır, kişisel bilgi yoktur.
 

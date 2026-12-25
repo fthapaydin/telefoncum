@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:sqflite_common/sqlite_api.dart';
 
 import '../domain/kayitlar.dart';
+import 'foto.dart';
 
 enum Tur { dukkan, cihaz, kisi, hareket }
 
@@ -29,13 +30,19 @@ class Gizli {
   bool get bos => kimlikNo.isEmpty && kimlikFoto == null && imza == null;
 }
 
+/// Alış kaydedilene kadar fotoğraflar bu cihazda durur (A-8).
+const taslakCihaz = 'taslak';
+
 /// Bir dükkânın telefondaki kayıtları.
 class Depo {
   Depo(this._db);
   final Database _db;
 
   static OpenDatabaseOptions get ayar => OpenDatabaseOptions(
-    version: 1,
+    version: 2,
+    onUpgrade: (db, eski, _) async {
+      if (eski < 2) await _fotoTablosu(db);
+    },
     onCreate: (db, _) async {
       await db.execute(
         'CREATE TABLE kayit (tur TEXT NOT NULL, id TEXT NOT NULL, '
@@ -45,8 +52,17 @@ class Depo {
         'CREATE TABLE gizli (cihazId TEXT PRIMARY KEY, kimlikNo TEXT NOT NULL, '
         'kimlikFoto BLOB, imza BLOB)',
       );
+      await _fotoTablosu(db);
     },
   );
+
+  static Future<void> _fotoTablosu(Database db) async {
+    await db.execute(
+      'CREATE TABLE foto (id TEXT PRIMARY KEY, cihazId TEXT NOT NULL, '
+      'sira INTEGER NOT NULL, kucuk BLOB NOT NULL, buyuk BLOB NOT NULL)',
+    );
+    await db.execute('CREATE INDEX foto_cihaz ON foto (cihazId, sira)');
+  }
 
   Future<List<Kayit>> yukle() async => [
     for (final r in await _db.query('kayit'))
@@ -61,6 +77,7 @@ class Depo {
   Future<void> yaz(
     List<Kayit> kayitlar, {
     (String cihazId, Gizli gizli)? gizli,
+    String? taslakFotoYeri,
   }) => _db.transaction((tx) async {
     for (final k in kayitlar) {
       await tx.insert('kayit', {
@@ -77,6 +94,54 @@ class Depo {
         'imza': g.imza,
       }, conflictAlgorithm: ConflictAlgorithm.replace);
     }
+    if (taslakFotoYeri != null) {
+      await tx.update(
+        'foto',
+        {'cihazId': taslakFotoYeri},
+        where: 'cihazId = ?',
+        whereArgs: [taslakCihaz],
+      );
+    }
+  });
+
+  /// Cihaz → fotoğraf kimlikleri. Görüntünün kendisi istenince okunur.
+  Future<Map<String, List<String>>> fotolar() async {
+    final m = <String, List<String>>{};
+    for (final r in await _db.query(
+      'foto',
+      columns: ['id', 'cihazId'],
+      orderBy: 'cihazId, sira',
+    )) {
+      (m[r['cihazId']! as String] ??= []).add(r['id']! as String);
+    }
+    return m;
+  }
+
+  Future<Uint8List?> fotoOku(String id, {required bool buyuk}) async {
+    final ad = buyuk ? 'buyuk' : 'kucuk';
+    final r = await _db.query('foto', columns: [ad], where: 'id = ?', whereArgs: [id]);
+    return r.firstOrNull?[ad] as Uint8List?;
+  }
+
+  Future<void> fotoEkle(String id, String cihazId, int sira, HazirFoto f) =>
+      _db.insert('foto', {
+        'id': id,
+        'cihazId': cihazId,
+        'sira': sira,
+        'kucuk': f.kucuk,
+        'buyuk': f.buyuk,
+      });
+
+  Future<void> fotoSil(Iterable<String> idler) => _db.transaction((tx) async {
+    for (final id in idler) {
+      await tx.delete('foto', where: 'id = ?', whereArgs: [id]);
+    }
+  });
+
+  Future<void> fotoSirala(List<String> idler) => _db.transaction((tx) async {
+    for (final (i, id) in idler.indexed) {
+      await tx.update('foto', {'sira': i}, where: 'id = ?', whereArgs: [id]);
+    }
   });
 
   Future<Gizli> gizliOku(String cihazId) async {
@@ -89,17 +154,20 @@ class Depo {
     );
   }
 
-  /// Çöp kutusunda süresi dolan cihazı ve gizli bilgisini kalıcı siler.
+  /// Çöp kutusunda süresi dolan cihazı, gizli bilgisini ve fotoğraflarını
+  /// kalıcı siler.
   Future<void> cihazSil(Iterable<String> idler) => _db.transaction((tx) async {
     for (final id in idler) {
       await tx.delete('kayit', where: "tur = 'cihaz' AND id = ?", whereArgs: [id]);
       await tx.delete('gizli', where: 'cihazId = ?', whereArgs: [id]);
+      await tx.delete('foto', where: 'cihazId = ?', whereArgs: [id]);
     }
   });
 
   Future<void> bosalt() => _db.transaction((tx) async {
     await tx.delete('kayit');
     await tx.delete('gizli');
+    await tx.delete('foto');
   });
 
   Future<void> kapat() => _db.close();

@@ -12,6 +12,7 @@ import '../../domain/kayitlar.dart';
 import '../alis/alis_sayfasi.dart' show Bolum0;
 import '../alis/okuyucu_sayfasi.dart';
 import '../ortak/alanlar.dart';
+import '../ortak/cihaz_sec.dart';
 import '../ortak/kapsam.dart';
 import '../ortak/parcalar.dart';
 import '../ozet/ozet_sayfasi.dart' show MusteriDugmesi;
@@ -257,11 +258,9 @@ class _SatisSayfasiState extends State<SatisSayfasi> {
       ),
     ),
     const SizedBox(height: 14),
-    Alan(
+    ModelAlani(
       ad: 'Modeli',
       kontrol: _takasModel,
-      enCok: Sinir.adEnCok,
-      buyukHarf: TextCapitalization.words,
       hata: _h('takasModel'),
       degisti: _yenile,
     ),

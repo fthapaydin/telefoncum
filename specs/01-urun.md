@@ -29,6 +29,8 @@ Durum: ⬜ yapılmadı · 🟡 kodu var, denenmedi · ✅ yapıldı ve testi ge�
 | A-6 | Alım tutanağı | Satıcı ekranda imzalar. Dükkân adı, logosu, cihaz, IMEI, fiyat, tarih ve satıcı bilgisiyle PDF çıkar, paylaşılır | 🟡 |
 | A-7 | Kimlik bilgisi | T.C. kimlik no ve kimlik fotoğrafı isteğe bağlıdır, yalnızca telefonda durur. Ekranda bunu söyleyen tek cümle vardır | 🟡 |
 | A-8 | Yarım kalan alış | Telefon çalar veya uygulama kapanırsa form kaldığı yerden açılır | ✅ |
+| A-9 | Listeden cihaz seçme | Önce marka, sonra model, hafıza ve renk seçilir; arama bütün markalarda çalışır. Listede olmayan model, hafıza ve renk elle yazılır. Liste telefonla gelir, internet istemez. Alış, takas ve düzeltmede aynıdır | ✅ |
+| A-10 | Cihaz fotoğrafı | Alışta ve cihaz sayfasında kamerayla veya galeriden en çok 6 fotoğraf eklenir. İlki kapaktır, stok listesinde görünür. Müşteri görünümünde bakılır, eklenip silinemez. Yarım kalan alışta fotoğraf da korunur | 🟡 |
 
 ## 3. Stok, satış ve kâr (S)
 
@@ -80,6 +82,7 @@ Durum: ⬜ yapılmadı · 🟡 kodu var, denenmedi · ✅ yapıldı ve testi ge�
 - **A-3, V-4:** e-Devlet ve WhatsApp bağlantısı gerçek telefonda açılmadı. Örnek dükkânda WhatsApp bilerek açılmaz.
 - **A-5:** Seri numaralı kayıt hesap katmanında denendi, ekrandan baştan sona denenmedi.
 - **A-6:** Logo yok. Metin hukukçuya gösterilmedi.
+- **A-10:** Eklenen fotoğraflar yalnızca telefonda durur; sunucuya ve yedeğe henüz gitmiyor. Kamera, galeri ve çekim sırasında kapanma öykünücüde denendi; gerçek telefonda denenmedi.
 - **V-3:** İki telefondan aynı anda tahsilat, Firebase bağlanınca denenecek.
 
 ## 7. İlk sürümde yok

@@ -11,6 +11,7 @@ abstract final class Sinir {
   static const masrafAdEnCok = 40;
   static const masrafSatiri = 30;
   static const iadeSatiri = 20;
+  static const foto = 6;
 
   /// Kuruş.
   static const tutarEnAz = 100;

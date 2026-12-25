@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:image/image.dart' as img;
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
@@ -12,6 +13,13 @@ import 'package:telefon_defteri/data/ornek_dukkan.dart';
 import 'package:telefon_defteri/main.dart';
 import 'package:telefon_defteri/presentation/alis/imza_alani.dart';
 import 'package:telefon_defteri/presentation/ortak/alanlar.dart';
+
+/// Kamera fotoğrafı yerine geçen düz renkli görsel.
+Uint8List ornekFoto(int r, int g, int b) {
+  final i = img.Image(width: 640, height: 480);
+  img.fill(i, color: img.ColorRgb8(r, g, b));
+  return img.encodeJpg(i);
+}
 
 final bugun = DateTime(2026, 12, 25, 15);
 
