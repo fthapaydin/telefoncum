@@ -101,6 +101,18 @@ test('H-5, W-9 müşteri yanımda: alış, kâr, borç ve bekleme süresi hiçbi
   expect(location.hash).toBe('#/stok');
 });
 
+test('H-2 örnek dükkân ekrandan boşaltılır ve baştan dolar', async () => {
+  const { d, u } = await baslat();
+  await git('#/dukkanim');
+  for (const [ad, onay, n] of [['Boş dükkânla dene', 'Kayıtları boşalt', 0], ['Baştan doldur', 'Baştan doldur', 13]] as const) {
+    await u.click(screen.getByRole('button', { name: ad }));
+    await u.click(within(screen.getByRole('dialog')).getByRole('button', { name: onay }));
+    await vi.waitFor(() => expect(d.cihazlar.length).toBe(n));
+    expect(await screen.findByLabelText<HTMLInputElement>('Dükkân adı')).toHaveProperty('value', 'Yıldız İletişim');
+    expect(screen.queryByText(/açılamadı/)).toBeNull();
+  }
+});
+
 test('W-3 tablo sıralanır, ok tuşuyla gezilir, arama Türkçe harfe takılmaz', async () => {
   const { d, u } = await baslat();
   await git('#/stok');

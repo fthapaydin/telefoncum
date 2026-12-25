@@ -3,14 +3,19 @@ import { FileSpreadsheet } from 'lucide-react';
 import { git, useOrtam } from '../baglam';
 import { gunFarki, gunKodu, telefonYaz } from '../cekirdek/bicim';
 import { adHatasi, Sinir, telefonHatasi } from '../cekirdek/denetim';
-import { baslik, kimlikOf } from '../cekirdek/kayitlar';
+import { baslik, kimlikOf, type Dukkan } from '../cekirdek/kayitlar';
 import { cihazTablosu, csvYaz, indir } from '../veri/aktar';
 import { ornekDoldur } from '../veri/ornek';
 import { Alan, Bolum, Bos, MusteriGorunumu, Onay, Satir } from './parcalar';
 
+/** Kayıtlar baştan dolarken dükkân bilgisi kısa süre yoktur; form yeni bilgiyle kurulur. */
 export function Dukkanim() {
+  const { d } = useOrtam();
+  return d.dukkan ? <Icerik x={d.dukkan} /> : <p className="aciliyor">Kayıtlar hazırlanıyor…</p>;
+}
+
+function Icerik({ x }: { x: Dukkan }) {
   const { d, gizli, dene, ornek } = useOrtam();
-  const x = d.dukkan!;
   const [g, setG] = useState({ ad: x.ad, telefon: telefonYaz(x.telefon), adres: x.adres });
   const [denendi, setDenendi] = useState(false);
   const [onay, setOnay] = useState<'doldur' | 'bosalt' | null>(null);
