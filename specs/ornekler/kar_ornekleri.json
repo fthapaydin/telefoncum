@@ -1,0 +1,15 @@
+{
+  "birim": "kurus",
+  "kural": "kar = satis - alis - masraflar. Takas bedeli satisin icindedir. Iade edilen satisin kari 0'dir.",
+  "ornekler": [
+    {"ad": "Masrafsiz satis", "alis": 1000000, "masraflar": [], "satis": 1300000, "takas": 0, "pesin": 1300000, "iade": false, "beklenen": {"kar": 300000, "borc": 0, "durum": "satildi"}},
+    {"ad": "Ekran ve kutu masrafi", "alis": 850000, "masraflar": [120000, 15000], "satis": 1100000, "takas": 0, "pesin": 1100000, "iade": false, "beklenen": {"kar": 115000, "borc": 0, "durum": "satildi"}},
+    {"ad": "Takasli satis", "alis": 2000000, "masraflar": [50000], "satis": 2700000, "takas": 900000, "pesin": 1800000, "iade": false, "beklenen": {"kar": 650000, "borc": 0, "durum": "satildi", "yeniCihazAlis": 900000}},
+    {"ad": "Zararina satis", "alis": 1500000, "masraflar": [100000], "satis": 1450000, "takas": 0, "pesin": 1450000, "iade": false, "beklenen": {"kar": -150000, "borc": 0, "durum": "satildi"}},
+    {"ad": "Veresiye satis", "alis": 1200000, "masraflar": [], "satis": 1500000, "takas": 0, "pesin": 500000, "iade": false, "beklenen": {"kar": 300000, "borc": 1000000, "durum": "satildi"}},
+    {"ad": "Kuruslu tutar", "alis": 199990, "masraflar": [10005], "satis": 250000, "takas": 0, "pesin": 250000, "iade": false, "beklenen": {"kar": 40005, "borc": 0, "durum": "satildi"}},
+    {"ad": "Takas ve veresiye birlikte", "alis": 3000000, "masraflar": [75000], "satis": 3600000, "takas": 1000000, "pesin": 1500000, "iade": false, "beklenen": {"kar": 525000, "borc": 1100000, "durum": "satildi", "yeniCihazAlis": 1000000}},
+    {"ad": "Iade edilen satis", "alis": 1000000, "masraflar": [20000], "satis": 1300000, "takas": 0, "pesin": 300000, "iade": true, "beklenen": {"kar": 0, "borc": 0, "durum": "stokta"}}
+  ],
+  "imei": {"gecerli": ["490154203237518", "356938035643809"], "gecersiz": ["490154203237519", "35693803564380", "3569380356438090", "35693803564380A"]}
+}

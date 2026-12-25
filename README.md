@@ -1,16 +1,9 @@
-# telefoncum
+# Telefon Defteri (Telefoncum)
 
-A new Flutter project.
+Telefoncular için alış, satış, veresiye ve vitrin uygulaması. Flutter, yalnızca Android.
 
-## Getting Started
+- Nerede kaldık: [YOL_HARITASI.md](YOL_HARITASI.md)
+- Çalışma kuralları ve komutlar: [CLAUDE.md](CLAUDE.md)
+- Özellikler, veri, güvenlik, tasarım, testler: [specs/](specs/)
 
-This project is a starting point for a Flutter application.
-
-A few resources to get you started if this is your first Flutter project:
-
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
-
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+Eski uygulama (2023-2024) `main` dalındadır. Bu dal baştan yazılmıştır.
