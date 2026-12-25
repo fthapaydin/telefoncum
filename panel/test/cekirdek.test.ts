@@ -75,6 +75,11 @@ test('telefon, kimlik no, yazı ve sınırlar telefondakiyle aynı', () => {
   expect(d.tarihHatasi(new Date(2021, 11, 24).getTime(), s)).not.toBeNull();
 });
 
+test('logo tasarim/logo.svg ile aynı', () => {
+  const oku = (y: string) => readFileSync(new URL(y, import.meta.url), 'utf8');
+  expect(oku('../public/logo.svg')).toBe(oku('../../tasarim/logo.svg'));
+});
+
 test('sınırlar lib/core/kurallar/sinirlar.dart ile aynı', () => {
   const dart = readFileSync(new URL('../../lib/core/kurallar/sinirlar.dart', import.meta.url), 'utf8');
   for (const [, ad, n] of dart.matchAll(/static const (\w+) = (\d+);/g)) {

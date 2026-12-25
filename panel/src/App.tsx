@@ -64,7 +64,7 @@ export function App() {
         {menu.map(([y, ad, Simge]) => (
           <a key={y} href={`#/${y}`} aria-current={secili === y ? 'page' : undefined}><Simge size={20} aria-hidden /> <span>{ad}</span></a>
         ))}
-        <small className="marka">{MARKA}</small>
+        <small className="marka"><img src="./logo.svg" alt="" width="24" height="24" /> {MARKA}</small>
       </nav>
       <header className="ust">
         <form role="search" onSubmit={(e) => { e.preventDefault(); bul(); }}>
