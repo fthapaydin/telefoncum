@@ -1,6 +1,9 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+/// Telefon menüsündeki ad AndroidManifest.xml'de ayrıca yazar.
+const uygulamaAdi = 'Telraf';
+
 /// Renkler specs/04, bölüm 2. Ekranlarda başka renk kodu yazılmaz.
 abstract final class Renk {
   static const zemin = Color(0xFFF3F5F4);

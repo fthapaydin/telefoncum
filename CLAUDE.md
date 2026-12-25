@@ -1,4 +1,4 @@
-# Telefoncum: çalışma kuralları
+# Telraf: çalışma kuralları
 
 Türkiye'deki telefoncular için alış, satış, veresiye ve vitrin uygulaması. Flutter (Android ve web, aynı kod) ve Firebase. Kullanıcıyla Türkçe, kısa ve sade konuş.
 

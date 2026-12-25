@@ -95,7 +95,7 @@ class TelefonDefteri extends StatelessWidget {
     defter: defter,
     ayarlar: ayarlar,
     child: MaterialApp(
-      title: 'Telefon Defteri',
+      title: uygulamaAdi,
       debugShowCheckedModeBanner: false,
       theme: tema(),
       locale: const Locale('tr'),

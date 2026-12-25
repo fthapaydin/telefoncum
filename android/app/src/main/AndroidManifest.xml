@@ -2,7 +2,7 @@
     <!-- Kamerası olmayan cihaza da kurulabilsin, IMEI elle yazılır. -->
     <uses-feature android:name="android.hardware.camera" android:required="false"/>
     <application
-        android:label="Telefon Defteri"
+        android:label="Telraf"
         android:allowBackup="false"
         android:fullBackupContent="false"
         android:dataExtractionRules="@xml/yedek_kurallari"

@@ -1,4 +1,4 @@
-# Telefon Defteri (Telefoncum)
+# Telraf
 
 Telefoncular için alış, satış, veresiye ve vitrin uygulaması. Flutter, yalnızca Android.
 

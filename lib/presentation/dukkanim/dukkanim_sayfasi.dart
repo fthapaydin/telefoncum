@@ -70,7 +70,7 @@ class DukkanimSayfasi extends StatelessWidget {
                     if (!context.mounted) return;
                     showLicensePage(
                       context: context,
-                      applicationName: 'Telefon Defteri',
+                      applicationName: uygulamaAdi,
                       applicationVersion: p.version,
                     );
                   },

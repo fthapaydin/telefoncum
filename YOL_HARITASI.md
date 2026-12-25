@@ -1,4 +1,4 @@
-# Telefoncum yol haritası
+# Telraf yol haritası
 
 Güncelleme: 25 Aralık 2026. **Durum: Uygulama yazılıyor. Örnek dükkân çalışıyor, Firebase bağlı değil.**
 
@@ -70,7 +70,8 @@ Hindistan, Endonezya, Bangladeş, Meksika ve Türkiye'deki benzer uygulamaların
 
 | Konu | Karar | Neden? |
 |---|---|---|
-| Mağaza | "Telefon Defteri" kaydı güncellenir, silinmez. Paket adı `com.fatalsoft.telefon_defteri` | Hesapta duruyor, yorumları kalır |
+| Ad ve logo | Telraf (tel + raf). Logo `tasarim/logo.svg`: rafta üç telefon. Paket adı değişmez | Kullanıcı seçti (25.12.2026). Marka tescili (TÜRKPATENT) yayından önce aranacak |
+| Mağaza | "Telefon Defteri" kaydı Telraf adıyla güncellenir, silinmez. Paket adı `com.fatalsoft.telefon_defteri` | Hesapta duruyor, yorumları kalır |
 | Kod | Baştan yazılır. `fthapaydin/telefoncum` deposunda `v2` dalı | Eski kod ölü sunucuya bağlı |
 | Platform | Flutter. Android ve web aynı koddan; iPhone sonra | Kullanıcı web istedi (25.12.2026), denemede aynı kod tarayıcıda çalıştı |
 | Altyapı | Firebase, kart istemeyen plan. Deneme ve yayın için iki ayrı proje | Bütçe sıfır |

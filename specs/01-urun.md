@@ -63,7 +63,7 @@ Durum: ⬜ yapılmadı · 🟡 kodu var, denenmedi · ✅ yapıldı ve testi ge�
 | T-4 | Karekod | Dükkân camı için A5 ve A6 çıktı alınır. Karekodun adresi sonradan değişmez | ⬜ |
 | T-5 | Gizli bilgi yok | Sayfanın verisinde IMEI, alış fiyatı, masraf, satıcı ve müşteri bilgisi bulunmaz | ⬜ |
 | T-6 | Bildirme | Sayfada "Bu ilanı bildir" bağlantısı vardır. Kötüye kullanılan vitrin kapatılabilir | ⬜ |
-| T-7 | Bizim tanıtımımız | Altta küçük "Telefoncum ile hazırlandı" bağlantısı | ⬜ |
+| T-7 | Bizim tanıtımımız | Altta küçük "Telraf ile hazırlandı" bağlantısı | ⬜ |
 
 ## 6. Özet, yedek ve ücret (O)
 
