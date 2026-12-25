@@ -1,0 +1,7 @@
+{
+  "indexes": [],
+  "fieldOverrides": [
+    { "collectionGroup": "ilanlar", "fieldPath": "foto", "indexes": [] },
+    { "collectionGroup": "cihazlar", "fieldPath": "veri", "indexes": [] }
+  ]
+}

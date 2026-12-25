@@ -1,0 +1,215 @@
+rules_version = '2';
+
+// Sınırlar lib/core/kurallar/sinirlar.dart ile aynıdır (specs/02, bölüm 3 ve 4).
+// Denemesi: test/kurallar/
+service cloud.firestore {
+  match /databases/{db}/documents {
+
+    function sahibi(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+    function yazi(s, enAz, enCok) {
+      return s is string && s.size() >= enAz && s.size() <= enCok;
+    }
+    function yaziVeyaYok(d, alan, enCok) {
+      return !(alan in d) || yazi(d[alan], 0, enCok);
+    }
+    function tutar(n) {
+      return n is int && n >= 100 && n <= 100000000;
+    }
+    function tutarVeyaYok(d, alan) {
+      return !(alan in d) || tutar(d[alan]);
+    }
+    function telefon(s) {
+      return s is string && s.matches('^\\+90[2-5][0-9]{9}$');
+    }
+    function telefonVeyaBos(d, alan) {
+      return !(alan in d) || d[alan] == '' || telefon(d[alan]);
+    }
+    // Milisaniye. En çok 24 saat ileri, 5 yıl ve bir gün geri.
+    function tarih(n) {
+      return n is int
+        && n <= request.time.toMillis() + 86400000
+        && n >= request.time.toMillis() - 157852800000;
+    }
+    function tarihVeyaYok(d, alan) {
+      return !(alan in d) || d[alan] is int;
+    }
+    function kimlik(id) {
+      return id.matches('^[A-Za-z0-9]{20}$');
+    }
+
+    match /dukkanlar/{uid} {
+      allow read: if sahibi(uid);
+      allow create, update: if sahibi(uid) && dukkan(request.resource.data);
+      allow delete: if sahibi(uid);
+
+      function dukkan(d) {
+        return d.keys().hasOnly(['ad', 'telefon', 'adres', 'guncellendi'])
+          && yazi(d.ad, 2, 60)
+          && telefon(d.telefon)
+          && yaziVeyaYok(d, 'adres', 160)
+          && d.guncellendi == request.time;
+      }
+
+      function dukkanVar() {
+        return existsAfter(/databases/$(db)/documents/dukkanlar/$(uid));
+      }
+
+      // Yeni kayıt, aynı toplu yazmada sayacı artırmak zorundadır. `son` alanı
+      // eklenen belgeyi gösterir; böylece bir artışla iki kayıt eklenemez.
+      // Artışın tam 1 olduğunu aşağıda sayacın kendi kuralı denetler.
+      function sayildi(tur, id, enCok) {
+        let s = getAfter(/databases/$(db)/documents/dukkanlar/$(uid)/sayac/$(tur)).data;
+        return s.son == id && s.n <= enCok && dukkanVar();
+      }
+
+      match /sayac/{tur} {
+        allow read: if sahibi(uid);
+        // Sayaç yalnızca gerçekten eklenen bir belgeyle birlikte ve 1 artar.
+        allow create: if sahibi(uid) && sayacUygun() && request.resource.data.n == 1;
+        allow update: if sahibi(uid) && sayacUygun()
+          && request.resource.data.n == resource.data.n + 1;
+        // Silinemez: silinebilseydi sınır sıfırlanırdı. İçinde yalnızca kayıt
+        // sayısı ve rastgele bir belge kimliği durur, kişisel bilgi yoktur.
+
+        function sayacUygun() {
+          let d = request.resource.data;
+          let belge = /databases/$(db)/documents/dukkanlar/$(uid)/$(tur)/$(d.son);
+          return tur in ['cihazlar', 'kisiler', 'hareketler']
+            && d.keys().hasOnly(['n', 'son'])
+            && d.n is int
+            && !exists(belge)
+            && existsAfter(belge);
+        }
+      }
+
+      match /cihazlar/{id} {
+        allow read: if sahibi(uid);
+        allow create: if sahibi(uid) && kimlik(id)
+          && cihaz(request.resource.data)
+          && !('satis' in request.resource.data)
+          && tarih(request.resource.data.alisTarih)
+          && sayildi('cihazlar', id, 5000);
+        allow update: if sahibi(uid)
+          && cihaz(request.resource.data)
+          && degismez()
+          && satisUygun();
+        allow delete: if sahibi(uid)
+          && (resource.data.get('silindi', null) != null
+            || !dukkanVar());
+
+        // T.C. kimlik no, kimlik fotoğrafı ve imza için alan yoktur (G-10).
+        function cihaz(d) {
+          return d.keys().hasOnly(['id', 'imei', 'seri', 'model', 'hafiza', 'renk',
+              'pil', 'aciklama', 'alis', 'alisTarih', 'saticiAd', 'saticiTel',
+              'tutanak', 'takasSatisId', 'masraflar', 'etiket', 'sorgu', 'satis',
+              'iadeler', 'silindi', 'guncellendi'])
+            && d.id == id
+            && (('imei' in d) != ('seri' in d))
+            && (!('imei' in d) || (d.imei is string && d.imei.matches('^[0-9]{15}$')))
+            && (!('seri' in d) || (d.seri is string && d.seri.matches('^[A-Za-z0-9]{4,20}$')))
+            && yazi(d.model, 2, 60)
+            && yaziVeyaYok(d, 'hafiza', 20)
+            && yaziVeyaYok(d, 'renk', 30)
+            && (!('pil' in d) || (d.pil is int && d.pil >= 1 && d.pil <= 100))
+            && yaziVeyaYok(d, 'aciklama', 500)
+            && tutar(d.alis)
+            && d.alisTarih is int
+            && yaziVeyaYok(d, 'saticiAd', 60)
+            && telefonVeyaBos(d, 'saticiTel')
+            && d.tutanak is bool
+            && yaziVeyaYok(d, 'takasSatisId', 20)
+            && d.masraflar is list && d.masraflar.size() <= 30
+            && tutarVeyaYok(d, 'etiket')
+            && (!('sorgu' in d) || d.sorgu in ['kayitli', 'sorunlu'])
+            && (!('satis' in d) || satis(d.satis))
+            && d.iadeler is list && d.iadeler.size() <= 20
+            && tarihVeyaYok(d, 'silindi')
+            && d.guncellendi == request.time;
+        }
+
+        function satis(s) {
+          return s is map
+            && s.keys().hasOnly(['id', 'fiyat', 'pesin', 'takas', 'odeme', 'tarih',
+              'takasCihazId', 'kisiId'])
+            && kimlik(s.id)
+            && tutar(s.fiyat)
+            && s.pesin is int && s.pesin >= 0
+            && s.takas is int && s.takas >= 0
+            && s.pesin + s.takas <= s.fiyat
+            && s.odeme in ['nakit', 'kart', 'havale']
+            && tarih(s.tarih)
+            && yaziVeyaYok(s, 'takasCihazId', 20)
+            && yaziVeyaYok(s, 'kisiId', 20);
+        }
+
+        function degismez() {
+          return !request.resource.data.diff(resource.data).affectedKeys()
+            .hasAny(['id', 'imei', 'seri', 'alisTarih', 'tutanak', 'takasSatisId']);
+        }
+
+        // G-9: satılan cihaz yeniden satılmaz. İkinci telefondan gelen satışın
+        // kimliği farklıdır, reddedilir. İade, satışı `iadeler`e taşır.
+        function satisUygun() {
+          let once = resource.data.get('satis', null);
+          let sonra = request.resource.data.get('satis', null);
+          return once == sonra
+            || (once == null && request.resource.data.get('silindi', null) == null
+              && request.resource.data.iadeler == resource.data.iadeler)
+            || (sonra == null
+              && request.resource.data.iadeler.size() == resource.data.iadeler.size() + 1
+              && request.resource.data.iadeler[resource.data.iadeler.size()].id == once.id);
+        }
+      }
+
+      match /kisiler/{id} {
+        allow read: if sahibi(uid);
+        allow create: if sahibi(uid) && kimlik(id) && kisi(request.resource.data)
+          && sayildi('kisiler', id, 2000);
+        allow update: if sahibi(uid) && kisi(request.resource.data);
+        allow delete: if sahibi(uid)
+          && !dukkanVar();
+
+        function kisi(d) {
+          return d.keys().hasOnly(['id', 'ad', 'telefon', 'guncellendi'])
+            && d.id == id
+            && yazi(d.ad, 2, 60)
+            && telefonVeyaBos(d, 'telefon')
+            && d.guncellendi == request.time;
+        }
+      }
+
+      // V-3: satır yazıldıktan sonra değişmez, silinmez.
+      match /hareketler/{id} {
+        allow read: if sahibi(uid);
+        allow create: if sahibi(uid) && kimlik(id) && hareket(request.resource.data)
+          && sayildi('hareketler', id, 20000);
+        allow delete: if sahibi(uid)
+          && !dukkanVar();
+
+        function hareket(d) {
+          return d.keys().hasOnly(['id', 'kisiId', 'tip', 'tutar', 'tarih', 'vade',
+              'cihazId', 'tersi', 'guncellendi'])
+            && d.id == id
+            && kimlik(d.kisiId)
+            && existsAfter(/databases/$(db)/documents/dukkanlar/$(uid)/kisiler/$(d.kisiId))
+            && d.tip in ['borc', 'tahsilat', 'borcTersi', 'tahsilatTersi']
+            && tutar(d.tutar)
+            && tarih(d.tarih)
+            && tarihVeyaYok(d, 'vade')
+            && yaziVeyaYok(d, 'cihazId', 20)
+            && yaziVeyaYok(d, 'tersi', 20)
+            && d.guncellendi == request.time;
+        }
+      }
+    }
+
+    // Vitrin (T, G-4 - G-6) Aşama 4'te kuralı ve testiyle birlikte eklenecek.
+
+    // G-2: yukarıda açıkça izin verilmeyen her şey kapalı.
+    match /{her=**} {
+      allow read, write: if false;
+    }
+  }
+}

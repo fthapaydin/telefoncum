@@ -82,7 +82,7 @@ Future<void> ornekDoldur(Defter d) async {
       ),
     );
 
-    final s3 = await al(3, 40, 'iPhone 14', '128 GB', 'Mavi', 24500, pil: 89, satici: 'Selin Koç', tel: '0555 000 00 12');
+    final s3 = await al(3, 40, 'iPhone 14', '128 GB', 'Mavi', 24300, pil: 89, satici: 'Selin Koç', tel: '0555 000 00 12');
     await d.masrafEkle(s3.id, 'Ekran', 260000);
     gun(buAy(8), 17, 40);
     await d.sat(

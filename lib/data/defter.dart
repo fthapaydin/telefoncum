@@ -370,6 +370,9 @@ class Defter extends ChangeNotifier {
     if (stoktaki(c.kimlik) case final v?) {
       throw IslemHatasi('Bu telefon yeniden alınmış, stokta duruyor.', cihazId: v.id);
     }
+    if (c.iadeler.length >= Sinir.iadeSatiri) {
+      throw const IslemHatasi('Bir cihazda en çok 20 iade yazılır.');
+    }
     final s = c.satis!;
     final borc = _hareketler.values
         .where((h) => h.cihazId == c.id && h.tip == HareketTipi.borc && !terslendi(h))

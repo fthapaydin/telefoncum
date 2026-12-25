@@ -183,7 +183,9 @@ class Cihaz {
   bool get satildi => satis != null;
   bool get stokta => satis == null && silindi == null;
   String get kimlik => imei ?? seri ?? '';
-  String get baslik => hafiza == null ? model : '$model $hafiza';
+  /// Hafıza bölünmez boşlukla yazılır; "256" ile "GB" ayrı satıra düşmez.
+  String get baslik =>
+      hafiza == null ? model : '$model ${hafiza!.replaceAll(' ', '\u00A0')}';
 
   /// `null` verilebilen alanlar işlev olarak geçirilir: `satis: () => null`.
   Cihaz degistir({
