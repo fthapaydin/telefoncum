@@ -6,7 +6,7 @@ import type { Kayit } from '../cekirdek/kayitlar';
  */
 export interface Depo {
   yukle(): Promise<Kayit[]>;
-  yaz(kayitlar: Kayit[]): Promise<void>;
+  yaz(kayitlar: Kayit[]): Promise<Kayit[] | void>;
   cihazSil(idler: string[]): Promise<void>;
   bosalt(): Promise<void>;
 }
