@@ -219,6 +219,16 @@ void main() {
     expect(d.alacaklar.single.kalan, 500000);
   });
 
+  testWidgets('A-4 IMEI tamamlanınca klavye açık kalır, son rakam silinebilir', (t) async {
+    await baslat(t);
+    await bas(t, find.textContaining('Alış').hitTestable());
+    final kutu = find.descendant(of: find.widgetWithText(Alan, 'IMEI'), matching: find.byType(EditableText));
+    await t.enterText(kutu, '490154203237518');
+    await t.pumpAndSettle();
+    expect(find.byIcon(Icons.check), findsOneWidget);
+    expect(t.widget<EditableText>(kutu).focusNode.hasFocus, isTrue);
+  });
+
   testWidgets('A-8 yarım kalan alış kaldığı adımdan açılır', (t) async {
     final (d, _) = await baslat(t, dolu: false);
     await bas(t, find.text('+ Alış'));

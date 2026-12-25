@@ -37,6 +37,7 @@ Tek kaynak `lib/core/kurallar/`. Aynı sınır Firestore kurallarında da vardı
 | Pil sağlığı | 1-100 veya boş |
 | Not | 500 |
 | Masraf satırı | Cihaz başına 30 |
+| İade satırı | Cihaz başına 20 |
 | Tarih | En çok 24 saat ileri, 5 yıl geri |
 | Vitrin adresi | 3-30, küçük harf, rakam, tire. Yasaklı adlar listesi var |
 | Vitrin fotoğrafı | İlan başına 1, hedef 80 KB, en çok 100 KB, yalnızca JPEG, konum bilgisi silinmiş |
@@ -58,6 +59,12 @@ Sınır dolunca yeni kayıt eklenmez, ekranda hangi sınır olduğu yazar. Eski 
 
 Firestore kuralı sayı saymaz. Bu yüzden her ekleme, `sayac` belgesini aynı toplu yazmada tam 1 artırmak zorundadır; kural bunu `getAfter()` ile denetler. Toplu yazma internetsiz de çalışır, `transaction` çalışmaz; bu işlerde `transaction` kullanılmaz.
 
+### Telefondaki kayıt
+
+Kayıtlar telefonda SQLite'ta durur (`lib/data/depo.dart`) ve açılışta belleğe alınır. Bir işlem (örneğin takaslı satış) tek seferde yazılır: ya hepsi ya hiçbiri. T.C. kimlik no, kimlik fotoğrafı ve imza ayrı bir tablodadır; ileride yazılacak gönderim kodu o tabloyu görmez.
+
+Firestore'un kendi kopyası yerine SQLite seçildi, çünkü reddedilen kaydı saklayıp telefoncuya göstermek (H-4) ancak kayıt bizim elimizdeyken güvenilir oluyor. Bilgisayarda 5.000 cihaz bir saniyenin altında açılıyor, telefonda ölçülmedi.
+
 ## 5. Ücretsiz kotaya sığma
 
 Kota bütün dükkânların ortak malıdır: günde 50.000 okuma, 20.000 yazma, toplam 1 GiB, ayda 10 GiB çıkış.
@@ -72,4 +79,4 @@ Kota bütün dükkânların ortak malıdır: günde 50.000 okuma, 20.000 yazma, 
 
 - 50 ilanlı bir vitrin yaklaşık 4 MB tutar. 1 GiB, böyle yaklaşık 250 dolu vitrin demektir.
 - Kotanın %60'ına gelince kullanıcıya haber verilir, ücretli plan konuşulur.
-- **Aşama 2'de ölçülür:** 5.000 cihazlı hesapta liste 1 saniyede açılmıyorsa telefondaki kayıt SQLite'a taşınır.
+- **Gerçek telefonda ölçülecek:** 5.000 cihazlı hesapta liste 1 saniyede açılmalı.

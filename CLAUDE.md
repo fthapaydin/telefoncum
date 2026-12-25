@@ -5,7 +5,7 @@ Türkiye'deki telefoncular için alış, satış, veresiye ve vitrin uygulaması
 ## Başlamadan önce
 
 1. `YOL_HARITASI.md` içindeki "buradayız" işaretine bak. Yalnızca o aşamanın işini yap.
-2. **Kullanıcı "başlayalım" demeden uygulama kodu yazma.** Aşama 0'ın geçiş şartı sağlanmadıysa bunu söyle.
+2. Kullanıcı 25.12.2026'da kodlamayı başlattı. Aşama 0 görüşmeleri bitmeden yayına gitme, eksikse söyle.
 3. Yapacağın işin satırını `specs/01-urun.md` veya `specs/03-guvenlik.md` içinde bul ve kabul kriterini oku. Arayüz işiyse `specs/04-tasarim.md`, kayıt işiyse `specs/02-veri-ve-sinirlar.md` dosyasını da oku.
 
 ## Her işte sıra
@@ -42,6 +42,7 @@ lib/presentation/  ekranlar ve ortak parçalar
 vitrin/            dükkân web sayfası
 firestore.rules    test/kurallar/ ile birlikte değişir
 specs/             sözler ve ortak örnekler
+test/goruntu/      ana ekranların kayıtlı görüntüsü
 ```
 
 Hesap ve denetim ekran dosyasına yazılmaz. Yeni paket eklemeden önce var olanla yapılabiliyor mu bak; ekleyeceksen lisansını, bakımını ve 16 KB desteğini kontrol et.
@@ -70,4 +71,14 @@ Hesap ve denetim ekran dosyasına yazılmaz. Yeni paket eklemeden önce var olan
 
 ## Komutlar
 
-Proje kurulunca buraya yazılacak: derleme, test, kural testi, mağaza paketi. Flutter `C:\src\flutter`, JDK `C:\src\jdk-21`. Bu bilgisayarda `gh` yok.
+Flutter `C:\src\flutter`, JDK `C:\src\jdk-21`. Bu bilgisayarda `gh` yok. Bellek dar (16 GB, başka oturumlar da derleme yapıyor): `flutter test` her zaman `-j 1` ile, ağır işler sırayla.
+
+```
+flutter analyze
+flutter test -j 1
+flutter test -j 1 --update-goldens test/goruntu_test.dart     arayüz bilerek değişince
+firebase emulators:exec --only firestore --project demo-telefoncum "cd test/kurallar && node --test"
+flutter build apk --release --split-per-abi                   telefona kurmak için
+```
+
+Kural testlerinden önce bir kez `cd test/kurallar && npm install`. Öykünücü: `telefoncum_api35` (başka oturumun öykünücüsünü kapatma).

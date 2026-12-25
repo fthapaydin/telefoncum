@@ -24,7 +24,7 @@ Ekranlar yalnızca bu adları kullanır, elle renk kodu yazılmaz.
 
 ## 3. Yazı ve ölçü
 
-- Aday yazı tipi IBM Plex Sans. Aşama 1'de `ğ ş ı İ ₺` harfleri ve eşit genişlikli rakamlar denenir. Uygulamayla gelir, internetten inmez.
+- Yazı tipi IBM Plex Sans (OFL). `ğ ş ı İ ₺` harfleri var, rakamları eşit genişlikte; denendi. Uygulamayla gelir, internetten inmez.
 - Boylar: 13, 15, 17, 22, 30. Kâr ve fiyat 22 veya 30.
 - Boşluklar: 4, 8, 12, 16, 24. Köşe: kart 12, düğme 10, etiket 4.
 - Dokunma alanı en az 48×48. Ana düğme altta ve tam genişlikte.
@@ -58,9 +58,10 @@ ALIŞ 1/3               ALIŞ 2/3               ALIŞ 3/3
 └────────────────┘     └────────────────┘     └────────────────┘
 ```
 
-Buradaki sayılar örnektir. Göz simgesi "Müşteri yanımda" düğmesidir (H-5); çizimde emoji, uygulamada çizgi simgedir.
+Ekranların bugünkü hâli `test/goruntu/` klasöründedir. Buradaki sayılar örnektir. Göz simgesi "Müşteri yanımda" düğmesidir (H-5); çizimde emoji, uygulamada çizgi simgedir.
 
 - **Cihaz sayfası:** üstte etiket, altında alış, masraflar, kâr; en altta "Sat" düğmesi. Vitrin anahtarı aynı sayfada.
+- **Alış 3. adım:** kimlik bilgisi (isteğe bağlı) üstte, imza en altta; imza son iştir. Eksik uyarısı düğmenin hemen üstünde çıkar.
 - **Satış:** tek sayfa. Fiyat yazılırken kâr altında canlı değişir. Takas ve veresiye kapalı gelir, dokununca açılır.
 - **Veresiye:** kişi, kalan borç, gün. Kişiye dokununca hareketleri görünür.
 - **Dükkânım:** vitrin, karekod, yedek, abonelik, destek, ayarlar.

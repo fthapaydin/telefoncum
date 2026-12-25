@@ -73,6 +73,9 @@ class _OkuyucuSayfasiState extends State<OkuyucuSayfasi> {
             child: MobileScanner(
               controller: _kamera,
               onDetect: _okundu,
+              placeholderBuilder: (_) => Center(
+                child: Text('Kamera açılıyor…', style: Yazi.govde.copyWith(color: Renk.yuzey)),
+              ),
               errorBuilder: (_, h) => Center(
                 child: Padding(
                   padding: const EdgeInsets.all(24),

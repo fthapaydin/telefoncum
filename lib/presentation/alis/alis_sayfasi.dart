@@ -317,6 +317,8 @@ class _AlisSayfasiState extends State<AlisSayfasi> {
         ),
       if (!gecerli) const SizedBox(height: 16),
       Alan(
+        // Üstteki okutma düğmesi kaybolunca kutu yeniden kurulmasın, klavye kapanmasın.
+        key: const ValueKey('kimlik'),
         ad: _t.seriIle ? 'Seri no' : 'IMEI',
         kontrol: _kimlik,
         klavye: _t.seriIle ? TextInputType.visiblePassword : TextInputType.number,

@@ -1,6 +1,8 @@
 # Telefoncum yol haritası
 
-Güncelleme: 24 Aralık 2026. **Durum: Aşama 0. Kod yazılmadı, başlama kararı bekleniyor.**
+Güncelleme: 25 Aralık 2026. **Durum: Uygulama yazılıyor. Örnek dükkân çalışıyor, Firebase bağlı değil.**
+
+Kullanıcı 25 Aralık'ta "başlayalım" ve "uygulamayı yap" dedi. Telefoncu görüşmeleri henüz yapılmadı; ayrı bir web örneği yerine uygulamanın Örnek dükkânı gösterilecek. Görüşmelerden çıkan düzeltmeler uygulamaya işlenecek.
 
 Bu dosya sırayı ve kararları tutar. Ayrıntılar burada tekrar edilmez:
 
@@ -85,7 +87,7 @@ Kapsam dışı olanlar [01-urun.md](specs/01-urun.md) bölüm 7'de. Yeni fikir g
 
 Bir aşama bitmeden sonrakine geçilmez. Kodlar [01-urun.md](specs/01-urun.md) ve [03-guvenlik.md](specs/03-guvenlik.md) dosyasındadır.
 
-### Aşama 0: Kod yazmadan önce ← buradayız
+### Aşama 0: Telefoncularla görüşme (yazılımla birlikte sürüyor)
 - [x] Play hesabına bakıldı (24.12.2026). Uygulamayı Google kaldırmamış, ayardan yayından alınmış.
 - [x] Yükleme anahtarı arandı. Bilgisayardaki yedeklerin en eskisi Temmuz 2024'te oluşturulmuş, uygulama ise Nisan 2024'te yayındaydı; yani hiçbiri değil. Konsolda "Sıfırlama talep edin" düğmesi var.
 - [x] Ürün, veri, güvenlik, tasarım ve test tarifleri yazıldı.
@@ -93,24 +95,25 @@ Bir aşama bitmeden sonrakine geçilmez. Kodlar [01-urun.md](specs/01-urun.md) v
 - [ ] Ulaşılabilen eski kullanıcıya sorulur: "Neden bıraktın?"
 - [ ] Cep Borsası ve GSMcim Android'de denenir, sinir bozan yerleri yazılır.
 
-**Geçiş şartı:** 5 telefoncudan en az 3'ü bugün yaşadığı somut bir sorunu anlatır. Anlatmazlarsa kapsam yeniden düşünülür, kod yazılmaz.
+**Yayın şartı:** 5 telefoncudan en az 3'ü bugün yaşadığı somut bir sorunu anlatır. Anlatmazlarsa kapsam yeniden düşünülür. Görüşme soruları: [GORUSME.md](GORUSME.md)
 
 ### Aşama 1: Örnek ekranlar
-- [ ] [04-tasarim.md](specs/04-tasarim.md) dosyasındaki ekranların tıklanabilir örneği.
+- [x] Ekranların tıklanabilir örneği: uygulamanın Örnek dükkânı.
 - [ ] Aynı telefonculara gösterilir, takıldıkları yer düzeltilir, dosya güncellenir.
 
 **Bitti sayılır:** Telefoncu yardım almadan bir alışı bir dakikada girer.
 
-### Aşama 2: Sağlam temel (H-1 – H-5, G-1 – G-3, G-7, G-10 – G-12, G-15)
-- [ ] Yeni proje, iki Firebase projesi, giriş, örnek dükkân.
-- [ ] Güvenlik kuralları ve testleri. Ekranlardan önce yazılır.
+### Aşama 2: Sağlam temel (H-1 – H-5, G-1 – G-3, G-7, G-10 – G-12, G-15) ← buradayız
+- [x] Yeni proje ve örnek dükkân.
+- [ ] İki Firebase projesi ve giriş. Firebase hesabını kullanıcı açar.
+- [x] Güvenlik kuralları ve testleri.
 - [ ] İnternetsiz kayıt, gönderim durumu, okuma kotası ölçümü.
 
 **Bitti sayılır:** Başka hesap hiçbir yoldan veri okuyamaz. Uçak modunda girilen 20 kayıt eksiksiz gider. 5.000 cihazlı hesapta liste 1 saniyede açılır.
 
 ### Aşama 3: Alış, satış, kâr, veresiye (A, S, V, O-1, G-9)
-- [ ] IMEI okutma, alış, imza, tutanak.
-- [ ] Masraf, satış, takas, iade, veresiye, aylık özet.
+- [x] IMEI okutma, alış, imza, tutanak. Barkod gerçek telefonda denenecek.
+- [x] Masraf, satış, takas, iade, veresiye, aylık özet.
 
 **Bitti sayılır:** `kar_ornekleri.json` içindeki bütün örnekler tutar. Gerçek bir telefon alıştan satışa kadar girilir.
 
@@ -122,6 +125,7 @@ Bir aşama bitmeden sonrakine geçilmez. Kodlar [01-urun.md](specs/01-urun.md) v
 ### Aşama 5: Yayına hazırlık (H-6 – H-8, O-2 – O-6, G-13, G-16)
 - [ ] Uygulama kilidi, yedek, geri yükleme, tablo, hesap silme, abonelik.
 - [ ] Gizlilik politikası, KVKK metni, hesap silme sayfası.
+- [ ] Barkod okuyucu (Google ML Kit) kamera görüntüsünü telefonda işler ama Google'a kullanım ölçümü gönderebilir. Play'in veri güvenliği formuna yazılır veya kapatılır.
 - [ ] Yükleme anahtarı sıfırlanır, yenisi iki ayrı yerde saklanır.
 - [ ] 5-10 telefoncuyla kapalı deneme. Uygulama daha önce yayında olduğu için 12 kişilik 14 gün şartı beklenmiyor; konsol yine de isterse uyulur.
 - [ ] Mağaza metni ve görselleri.

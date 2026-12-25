@@ -161,8 +161,10 @@ class _SatisSayfasiState extends State<SatisSayfasi> {
               crossAxisAlignment: WrapCrossAlignment.center,
               spacing: 8,
               children: [
-                Text('Kâr', style: Yazi.govde),
-                KarYazisi(_satis == null ? 0 : _c.karFiyatla(_satis!), stil: Yazi.baslik),
+                if (_satis != null) ...[
+                  Text('Kâr', style: Yazi.govde),
+                  KarYazisi(_c.karFiyatla(_satis!), stil: Yazi.baslik),
+                ],
                 Text(
                   'alış ${para(_c.alis)}'
                   '${_c.masrafToplam == 0 ? '' : ' + masraf ${para(_c.masrafToplam)}'}',
